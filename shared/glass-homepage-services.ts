@@ -31,11 +31,11 @@ export const GLASS_HOMEPAGE_SERVICE_GROUPS: ReadonlyArray<{
     title: "Commercial",
     imagePath: "/services/commercial-storefront-glass-installation",
     items: [
-      { title: "Storefront Glass Installation" },
-      { title: "Storefront Glass Replacement & Repair" },
-      { title: "Door Installation" },
-      { title: "Door Replacement & Repair" },
-      { title: "Window Replacement" },
+      { title: "Commercial Storefront Glass Installation" },
+      { title: "Commercial Storefront Glass Replacement & Repair" },
+      { title: "Commercial Door Installation" },
+      { title: "Commercial Door Replacement & Repair" },
+      { title: "Commercial Window Replacement" },
     ],
   },
 ];
