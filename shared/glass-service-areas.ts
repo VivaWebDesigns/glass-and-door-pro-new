@@ -23,9 +23,10 @@ export const GLASS_PRIMARY_SERVICE_AREA_LINKS_HTML = GLASS_PRIMARY_SERVICE_AREAS
   ({ label, href }) => `<a href="${href}">${label}</a>`,
 ).join(", ");
 
-export const GLASS_LINKED_SERVICE_AREA_CONTENT = `<p>We serve homeowners and businesses throughout the greater Charlotte metro area, including: ${GLASS_PRIMARY_SERVICE_AREA_LINKS_HTML}, and surrounding areas.</p>`;
+// Service pages name the towns as plain text; the location pages are linked from the nav and footer.
+export const GLASS_SERVICE_AREA_CONTENT = `<p>We serve homeowners and businesses throughout the greater Charlotte metro area, including: ${GLASS_PRIMARY_SERVICE_AREA_NAMES}, and surrounding areas.</p>`;
 
-export const GLASS_COMMERCIAL_LINKED_SERVICE_AREA_CONTENT = `<p>We serve businesses, property managers, general contractors, and commercial facilities throughout the greater Charlotte metro area, including ${GLASS_PRIMARY_SERVICE_AREA_LINKS_HTML}, and surrounding areas.</p>`;
+export const GLASS_COMMERCIAL_SERVICE_AREA_CONTENT = `<p>We serve businesses, property managers, general contractors, and commercial facilities throughout the greater Charlotte metro area, including ${GLASS_PRIMARY_SERVICE_AREA_NAMES}, and surrounding areas.</p>`;
 
 const serviceAreaDescriptions = {
   Charlotte: "Glass, window, door, shower, and commercial services across Charlotte.",

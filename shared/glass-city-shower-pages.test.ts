@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   buildCityShowerPageContent,
   CHARLOTTE_NEARBY_AREAS,
-  linkLocationCommercialCardToServicesHub,
   getCityShowerPageCopy,
 } from "./glass-city-shower-pages";
 import { GLASS_PRIMARY_SERVICE_AREAS } from "./glass-service-areas";
@@ -84,7 +83,7 @@ function titles(content: unknown) {
 }
 
 describe("buildCityShowerPageContent", () => {
-  it("leads with shower door sections and moves other services to the bottom", () => {
+  it("leads with shower door sections and drops the other services grid", () => {
     const content = buildWaxhawShowerPageContent(currentWaxhawContent());
 
     expect(titles(content)).toEqual([
@@ -99,12 +98,11 @@ describe("buildCityShowerPageContent", () => {
       "Our Work in the Waxhaw Area",
       "What Our Clients Say",
       "Glass Shower Door FAQs — Waxhaw, NC",
-      "Other Services in Waxhaw",
       "Ready for a New Glass Shower Door in Waxhaw?",
     ]);
   });
 
-  it("keeps existing block ids, drops the shower card from other services and leads the gallery with the Waxhaw job", () => {
+  it("keeps existing block ids and leads the gallery with the Waxhaw job", () => {
     const content = buildWaxhawShowerPageContent(currentWaxhawContent()) as {
       _system: Record<string, unknown>;
       blocks: Array<{ id: string; props: Record<string, unknown> }>;
@@ -114,14 +112,7 @@ describe("buildCityShowerPageContent", () => {
     expect(content._system).toEqual({ showerSearchPositioning2026: true });
     expect(byId.intro.props.sectionBackgroundColor).toBe("#ffffff");
     expect(byId.intro.props.content).toContain("Cureton");
-    expect(byId.services.props.cards).toEqual([
-      { title: "Window Installation", link: "/services/window-installation" },
-      {
-        title: "Commercial & Other Services",
-        link: "/services",
-        buttonText: "See all our services",
-      },
-    ]);
+    expect(byId.services).toBeUndefined();
     expect(byId.gallery.props.images[0].url).toBe(
       "/images/glass-door-pro/gallery/frameless-showers/09.webp",
     );
@@ -133,35 +124,6 @@ describe("buildCityShowerPageContent", () => {
   it("produces the same page when applied twice", () => {
     const once = buildWaxhawShowerPageContent(currentWaxhawContent());
     expect(buildWaxhawShowerPageContent(once)).toEqual(once);
-  });
-
-  it("points an already rebuilt page's commercial card at the services hub", () => {
-    const content = {
-      blocks: [
-        {
-          id: "services",
-          type: "cards-grid",
-          props: {
-            title: "Other Services in Waxhaw",
-            cards: [
-              { title: "Window Repair", link: "/services/window-repair" },
-              {
-                title: "Commercial Services",
-                link: "/services/commercial-storefront-glass-installation",
-              },
-            ],
-          },
-        },
-      ],
-    };
-
-    const linked = linkLocationCommercialCardToServicesHub(content) as typeof content;
-    expect(linked.blocks[0].props.cards[1]).toMatchObject({
-      title: "Commercial & Other Services",
-      link: "/services",
-      buttonText: "See all our services",
-    });
-    expect(linkLocationCommercialCardToServicesHub(linked)).toBeNull();
   });
 
   it("rebuilds Charlotte with its own copy and keeps the business address", () => {
@@ -194,7 +156,7 @@ describe("buildCityShowerPageContent", () => {
     expect(byId.intro.props.content).toContain("6135 Park South Drive");
     expect(byId["charlotte-shower-door-styles"]).toBeDefined();
     expect(byId.areas.props.title).toBe("Charlotte Neighborhoods We Serve");
-    expect(byId.services.props.title).toBe("Other Services in Charlotte");
+    expect(byId.services).toBeUndefined();
     expect(byId.cta.props.heading).toBe("Ready for a New Glass Shower Door in Charlotte?");
     expect((byId.gallery.props.images as Array<{ url: string }>)[0].url).toBe(
       "/images/glass-door-pro/gallery/frameless-showers/01.webp",
@@ -206,7 +168,6 @@ describe("buildCityShowerPageContent", () => {
       "charlotte-shower-door-process",
       "why",
       "faq",
-      "services",
       "cta",
     ].map((id) => byId[id]);
     // Waxhaw template copy must not leak in; the areas list names Waxhaw as a nearby town.

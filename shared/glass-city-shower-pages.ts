@@ -27,7 +27,6 @@ export type CityShowerPageCopy = {
 };
 
 const FRAMELESS_SHOWERS_LINK = "/services/frameless-showers";
-const COMMERCIAL_CARD_LINK = "/services/commercial-storefront-glass-installation";
 
 const installTimeFaq: Faq = {
   question: "How long does it take to install a glass shower door?",
@@ -1183,48 +1182,11 @@ function withProps(block: Block, props: Record<string, unknown>): Block {
   return { ...block, props: { ...block.props, ...props } };
 }
 
-function linkCommercialCardToServicesHub(card: unknown) {
-  if (!isRecord(card) || card.link !== COMMERCIAL_CARD_LINK) return card;
-  return {
-    ...card,
-    title: "Commercial & Other Services",
-    link: "/services",
-    buttonText: "See all our services",
-  };
-}
-
-/**
- * Points a location page's commercial service card at the services hub
- * instead of the storefront glass page. Returns null when nothing changes.
- */
-export function linkLocationCommercialCardToServicesHub(
-  content: InsertCmsPage["content"],
-): InsertCmsPage["content"] | null {
-  if (!isRecord(content) || !Array.isArray(content.blocks)) return null;
-  let changed = false;
-  const blocks = content.blocks.map((block: unknown) => {
-    if (!isRecord(block) || block.type !== "cards-grid" || !isRecord(block.props)) return block;
-    const props = block.props;
-    if (
-      typeof props.title !== "string" ||
-      !/^(Our|Other) Services in /i.test(props.title.trim()) ||
-      !Array.isArray(props.cards)
-    ) {
-      return block;
-    }
-    const cards = props.cards.map(linkCommercialCardToServicesHub);
-    if (cards.every((card, index) => card === (props.cards as unknown[])[index])) return block;
-    changed = true;
-    return { ...block, props: { ...props, cards } };
-  });
-  return changed ? ({ ...content, blocks } as InsertCmsPage["content"]) : null;
-}
-
 /**
  * Rebuilds a location page around glass shower door installation. Existing
  * blocks (hero, Meet Doug, gallery, review, CTA) keep their ids and styling;
- * new shower sections are inserted after the intro and the general services
- * grid moves near the bottom as "Other Services in {city}".
+ * new shower sections are inserted after the intro, and the general services
+ * grid is dropped.
  */
 export function buildCityShowerPageContent(
   slug: string,
@@ -1258,11 +1220,6 @@ export function buildCityShowerPageContent(
     ? (gallery.props.images as unknown[]).filter(
         (image) => !projectImage || !isRecord(image) || image.url !== projectImage.url,
       )
-    : [];
-  const serviceCards = Array.isArray(services.props?.cards)
-    ? (services.props.cards as unknown[])
-        .filter((card) => !isRecord(card) || card.link !== FRAMELESS_SHOWERS_LINK)
-        .map(linkCommercialCardToServicesHub)
     : [];
   const { city, key } = copy;
   const state = copy.state ?? "NC";
@@ -1323,13 +1280,6 @@ export function buildCityShowerPageContent(
       : undefined,
     testimonials,
     withProps(faq, { title: `Glass Shower Door FAQs — ${city}, ${state}`, items: copy.faqItems }),
-    withProps(services, {
-      title: `Other Services in ${city}`,
-      subtitle: "",
-      cards: serviceCards,
-      columns: "2",
-      sectionBackgroundColor: "#ffffff",
-    }),
     withProps(cta, {
       heading: `Ready for a New Glass Shower Door in ${city}?`,
       subheading: copy.ctaSubheading,

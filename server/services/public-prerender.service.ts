@@ -996,6 +996,7 @@ function buildCmsBodyHtml(
       heroHtml,
       guide,
       ...content.map(({ html }) => html),
+      `<p>${linkHtml(GLASS_ALL_SERVICES_CARD.href, GLASS_ALL_SERVICES_CARD.buttonText)}</p>`,
       closingCta ? renderBlock(closingCta) : "",
     ].join("");
   } else {

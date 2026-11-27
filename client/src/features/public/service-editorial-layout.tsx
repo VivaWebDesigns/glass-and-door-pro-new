@@ -1,7 +1,9 @@
-import { ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { GLASS_ALL_SERVICES_CARD } from "@shared/glass-service-photo-cards";
 import { PublicPageRenderer } from "@/features/public/public-block-renderer";
 import type { BlockInstance } from "@/features/admin/cms/builder/block-registry";
 import { prepareSectionAnchorBlocks } from "./section-anchor-blocks";
+import "./service-photo-card.css";
 
 function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
@@ -86,6 +88,15 @@ export function ServiceEditorialLayout({ blocks }: { blocks: BlockInstance[] }) 
             </div>
           </>
         )}
+        <div className="service-editorial-hub">
+          <a
+            className="service-hub-link"
+            href={GLASS_ALL_SERVICES_CARD.href}
+            data-testid="link-service-hub"
+          >
+            {GLASS_ALL_SERVICES_CARD.buttonText} <ArrowRight aria-hidden="true" />
+          </a>
+        </div>
       </div>
       {closingCta ? (
         <div className="service-editorial-closing-cta">

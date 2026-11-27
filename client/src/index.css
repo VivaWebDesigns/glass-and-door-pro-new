@@ -904,6 +904,12 @@
     min-width: 0;
   }
 
+  .service-editorial-hub {
+    margin-top: 2.5rem;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 0.5rem;
+  }
+
   .service-editorial-content > div > section {
     overflow: visible;
     border-radius: 0;

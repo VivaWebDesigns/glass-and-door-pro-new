@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  GLASS_PRIMARY_SERVICE_AREA_LINKS_HTML,
   GLASS_PRIMARY_SERVICE_AREA_NAMES,
   GLASS_PRIMARY_SERVICE_AREAS,
 } from "@shared/glass-service-areas";
@@ -365,7 +364,6 @@ describe("ensureSystemCmsPages", () => {
       "waxhaw-shower-door-process",
       "why",
       "faq",
-      "services",
       "cta",
     ]);
 
@@ -373,65 +371,6 @@ describe("ensureSystemCmsPages", () => {
     expect(appliedUpdate?.content?.blocks?.[1]?.props?.title).not.toBe(
       "Custom Glass Shower Doors in Waxhaw, NC",
     );
-  });
-
-  it("points city page commercial cards at the services hub once", async () => {
-    const servicesBlock = {
-      id: "services",
-      type: "cards-grid",
-      props: {
-        title: "Our Services in Matthews, NC",
-        cards: [
-          { title: "Window Repair", link: "/services/window-repair" },
-          {
-            title: "Commercial Services",
-            link: "/services/commercial-storefront-glass-installation",
-            buttonText: "Learn more about commercial services",
-          },
-        ],
-      },
-    };
-    mockGetAllPages.mockResolvedValue([
-      {
-        id: "matthews-id",
-        slug: "service-areas-matthews",
-        seoTitle: getGlassLocationSearchCopy("service-areas-matthews")?.title,
-        seoDescription: getGlassLocationSearchCopy("service-areas-matthews")?.description,
-        updatedBy: "editor",
-        content: {
-          _system: { showerSearchPositioning2026: true, locationHero2026: true },
-          blocks: [servicesBlock],
-        },
-      },
-      {
-        id: "matthews-applied-id",
-        slug: "service-areas-matthews",
-        seoTitle: getGlassLocationSearchCopy("service-areas-matthews")?.title,
-        seoDescription: getGlassLocationSearchCopy("service-areas-matthews")?.description,
-        updatedBy: "editor",
-        content: {
-          _system: {
-            showerSearchPositioning2026: true,
-            locationHero2026: true,
-            servicesHubLink2026: true,
-          },
-          blocks: [servicesBlock],
-        },
-      },
-    ]);
-    mockGetPageBySlug.mockResolvedValue(null);
-
-    const { ensureSystemCmsPages } = await import("../services/system-cms-pages.service");
-    await ensureSystemCmsPages();
-
-    const update = mockUpdatePage.mock.calls.find(([id]) => id === "matthews-id")?.[1];
-    expect(update?.content._system.servicesHubLink2026).toBe(true);
-    expect(update?.content.blocks[0].props.cards[1]).toEqual({
-      title: "Commercial & Other Services",
-      link: "/services",
-      buttonText: "See all our services",
-    });
-    expect(mockUpdatePage.mock.calls.some(([id]) => id === "matthews-applied-id")).toBe(false);
   });
 
   it("applies the approved service hero copy and call-first CTAs once", async () => {
@@ -940,7 +879,8 @@ describe("ensureSystemCmsPages", () => {
         ...page.content.blocks[0],
         props: {
           ...page.content.blocks[0].props,
-          content: `<p>Original introduction: ${GLASS_PRIMARY_SERVICE_AREA_LINKS_HTML}, and surrounding areas.</p>`,
+          // Service pages then name the towns without linking them.
+          content: `<p>Original introduction: ${GLASS_PRIMARY_SERVICE_AREA_NAMES}, and surrounding areas.</p>`,
         },
       });
       expect(update.updatedBy).toBe("admin-id");
@@ -1478,15 +1418,26 @@ describe("ensureSystemCmsPages", () => {
     expect(updates).toContain("South Charlotte home base");
   });
 
-  it("adds missing related services blocks to residential service pages", async () => {
+  it("removes related services sections and unlinks service-area towns once", async () => {
+    const areaBlock = {
+      id: "areas",
+      type: "rich-text",
+      props: {
+        title: "Serving the Greater Charlotte Area",
+        content:
+          '<p>Including: <a href="/service-areas/charlotte">Charlotte</a>, <a href="/service-areas/fort-mill">Fort Mill</a>, and surrounding areas. <a href="/contact">Contact us</a>.</p>',
+      },
+    };
     mockGetAllPages.mockResolvedValue([
       {
         id: "window-installation-id",
         slug: "services-window-installation",
         seoDescription: "Already clean.",
         content: {
+          _system: { callFirstButtons2026: true },
           blocks: [
-            { id: "intro", type: "rich-text", props: { title: "Intro" } },
+            areaBlock,
+            { id: "related", type: "link-list", props: { title: "Related Services" } },
             { id: "cta", type: "cta", props: { heading: "Ready?" } },
           ],
         },
@@ -1497,8 +1448,13 @@ describe("ensureSystemCmsPages", () => {
         slug: "services-door-installation",
         seoDescription: "Already clean.",
         content: {
-          _system: { callFirstButtons2026: true },
+          _system: {
+            callFirstButtons2026: true,
+            relatedServicesRemoved2026: true,
+            serviceAreaNamesUnlinked2026: true,
+          },
           blocks: [
+            areaBlock,
             { id: "related", type: "link-list", props: { title: "Related Services" } },
             { id: "cta", type: "cta", props: { heading: "Ready?" } },
           ],
@@ -1522,23 +1478,48 @@ describe("ensureSystemCmsPages", () => {
     const [pageId, update] = mockUpdatePage.mock.calls[0];
     expect(pageId).toBe("window-installation-id");
     expect(update.updatedBy).toBe("admin-id");
-    expect(update.content.blocks.map((block: { type: string }) => block.type)).toEqual([
-      "rich-text",
-      "link-list",
+    expect(update.content.blocks.map((block: { id: string }) => block.id)).toEqual([
+      "areas",
       "cta",
     ]);
-    expect(update.content.blocks[1]).toMatchObject({
-      type: "link-list",
-      props: {
-        title: "Related Services",
-        columns: "1",
-      },
+    expect(update.content.blocks[0].props.content).toBe(
+      '<p>Including: Charlotte, Fort Mill, and surrounding areas. <a href="/contact">Contact us</a>.</p>',
+    );
+    expect(update.content._system).toMatchObject({
+      relatedServicesRemoved2026: true,
+      serviceAreaNamesUnlinked2026: true,
     });
-    expect(update.content.blocks[1].props.links).toEqual([
-      expect.objectContaining({ label: "Frameless Showers", url: "/services/frameless-showers" }),
-      expect.objectContaining({ label: "Door Installation", url: "/services/door-installation" }),
-      expect.objectContaining({ label: "Window Repair", url: "/services/window-repair" }),
+  });
+
+  it("removes the other services grid from rebuilt location pages", async () => {
+    mockGetAllPages.mockResolvedValue([
+      {
+        id: "matthews-id",
+        slug: "service-areas-matthews",
+        seoTitle: getGlassLocationSearchCopy("service-areas-matthews")?.title,
+        seoDescription: getGlassLocationSearchCopy("service-areas-matthews")?.description,
+        updatedBy: "editor",
+        content: {
+          _system: {
+            showerSearchPositioning2026: true,
+            locationHero2026: true,
+            cityShowerPage2026: true,
+          },
+          blocks: [
+            { id: "faq", type: "faq", props: { title: "FAQs" } },
+            { id: "services", type: "cards-grid", props: { title: "Other Services in Matthews" } },
+            { id: "cta", type: "cta", props: { heading: "Ready?" } },
+          ],
+        },
+      },
     ]);
+    mockGetPageBySlug.mockResolvedValue(null);
+
+    const { ensureSystemCmsPages } = await import("../services/system-cms-pages.service");
+    await ensureSystemCmsPages();
+
+    const update = mockUpdatePage.mock.calls.find(([id]) => id === "matthews-id")?.[1];
+    expect(update?.content.blocks.map((block: { id: string }) => block.id)).toEqual(["faq", "cta"]);
   });
 
   it("adds every service page to the homepage service cards without replacing other blocks", async () => {

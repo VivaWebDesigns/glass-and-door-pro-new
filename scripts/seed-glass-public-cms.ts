@@ -41,8 +41,8 @@ import {
   getCityShowerPageCopy,
 } from "../shared/glass-city-shower-pages";
 import {
-  GLASS_COMMERCIAL_LINKED_SERVICE_AREA_CONTENT,
-  GLASS_LINKED_SERVICE_AREA_CONTENT,
+  GLASS_COMMERCIAL_SERVICE_AREA_CONTENT,
+  GLASS_SERVICE_AREA_CONTENT,
   GLASS_PRIMARY_SERVICE_AREAS,
   GLASS_PRIMARY_SERVICE_AREA_NAMES,
 } from "../shared/glass-service-areas";
@@ -887,9 +887,9 @@ type GlassServicePageSeed = {
   content: InsertCmsPage["content"];
 };
 
-const linkedServiceAreaContent = GLASS_LINKED_SERVICE_AREA_CONTENT;
+const serviceAreaContent = GLASS_SERVICE_AREA_CONTENT;
 
-const commercialLinkedServiceAreaContent = GLASS_COMMERCIAL_LINKED_SERVICE_AREA_CONTENT;
+const commercialServiceAreaContent = GLASS_COMMERCIAL_SERVICE_AREA_CONTENT;
 
 function block(type: string, props: Record<string, unknown>) {
   return {
@@ -1023,7 +1023,7 @@ function faqBlock(items: GlassFaq[]) {
   });
 }
 
-function serviceAreaBlock(content = linkedServiceAreaContent) {
+function serviceAreaBlock(content = serviceAreaContent) {
   return block("rich-text", {
     title: "Serving the Greater Charlotte Area",
     alignment: "center",
@@ -1069,85 +1069,6 @@ function quoteCtaBlock(
     secondaryText: "Call (704) 771-6111",
     secondaryAction: "custom-link",
     secondaryLink: "tel:+17047716111",
-  });
-}
-
-const residentialServiceLinks = [
-  {
-    label: "Frameless Showers",
-    description: "Custom frameless glass shower doors and enclosures.",
-    url: "/services/frameless-showers",
-  },
-  {
-    label: "Window Installation",
-    description: "For whole-bathroom or whole-home remodels.",
-    url: "/services/window-installation",
-  },
-  {
-    label: "Door Installation",
-    description: "Entry, patio, and interior doors.",
-    url: "/services/door-installation",
-  },
-  {
-    label: "Window Repair",
-    description: "Foggy glass, broken panes, seal failures, and hardware.",
-    url: "/services/window-repair",
-  },
-];
-
-function relatedServicesBlock(currentUrl = "/services/frameless-showers") {
-  return block("link-list", {
-    title: "Related Services",
-    columns: "1",
-    sectionBackgroundColor: "#ffffff",
-    sectionPaddingTop: "md",
-    sectionPaddingBottom: "md",
-    links: residentialServiceLinks.filter((link) => link.url !== currentUrl),
-  });
-}
-
-const commercialServiceLinks = [
-  {
-    label: "Commercial Storefront Glass Installation",
-    description:
-      "Aluminum framing, fixed glass panels, and storefront doors for new construction, tenant buildouts, and commercial renovations.",
-    url: "/services/commercial-storefront-glass-installation",
-  },
-  {
-    label: "Commercial Storefront Glass Replacement & Repair",
-    description:
-      "Emergency board-up, broken panel replacement, and storefront glass repair for Charlotte businesses.",
-    url: "/services/commercial-storefront-glass-replacement-repair",
-  },
-  {
-    label: "Commercial Door Installation",
-    description:
-      "Aluminum entry doors, glass storefront doors, and complete commercial entrance systems.",
-    url: "/services/commercial-door-installation",
-  },
-  {
-    label: "Commercial Door Replacement & Repair",
-    description:
-      "Broken glass panels, hardware failure, misaligned frames, and worn closers repaired or replaced fast.",
-    url: "/services/commercial-door-replacement-repair",
-  },
-  {
-    label: "Commercial Window Replacement",
-    description: "Apartment and multi-family window replacement with fast mobilization.",
-    url: "/services/commercial-window-replacement",
-  },
-];
-
-function relatedCommercialServicesBlock(currentUrl: string) {
-  return block("link-list", {
-    title: "Related Commercial Services",
-    subtitle:
-      "More commercial glass, storefront, door, and window services for Charlotte businesses.",
-    columns: "2",
-    sectionBackgroundColor: "#ffffff",
-    sectionPaddingTop: "md",
-    sectionPaddingBottom: "md",
-    links: commercialServiceLinks.filter((link) => link.url !== currentUrl),
   });
 }
 
@@ -1309,12 +1230,11 @@ const month1FramelessContent: InsertCmsPage["content"] = {
     block("rich-text", {
       title: "Serving the Greater Charlotte Area",
       alignment: "center",
-      content: linkedServiceAreaContent,
+      content: serviceAreaContent,
       sectionBackgroundColor: "#ffffff",
       sectionPaddingTop: "md",
       sectionPaddingBottom: "md",
     }),
-    relatedServicesBlock(),
     quoteCtaBlock(
       "Ready to Transform Your Bathroom?",
       "Get a free quote for your custom frameless shower installation. Doug will come out personally, look at your bathroom, and give you a clear written estimate the same visit.",
@@ -1431,8 +1351,7 @@ function expandedServicePageContent(props: {
   faqTitle: string;
   faqs: GlassFaq[];
   serviceAreaContent?: string;
-  relatedServicesUrl?: string;
-  relatedCommercialUrl?: string;
+  windowDesign?: boolean;
   cta: {
     heading: string;
     body: string;
@@ -1502,10 +1421,6 @@ function expandedServicePageContent(props: {
         sectionPaddingBottom: "lg",
         items: props.faqs,
       }),
-      ...(props.relatedCommercialUrl
-        ? [relatedCommercialServicesBlock(props.relatedCommercialUrl)]
-        : []),
-      ...(props.relatedServicesUrl ? [relatedServicesBlock(props.relatedServicesUrl)] : []),
       block("cta", {
         variant: "glass-service",
         heading: props.cta.heading,
@@ -1534,7 +1449,7 @@ function expandedServicePageContent(props: {
       : {}),
   };
   return (
-    props.relatedServicesUrl === "/services/window-installation"
+    props.windowDesign
       ? (applyWindowDesign("services-window-installation", content) ?? content)
       : content
   ) as InsertCmsPage["content"];
@@ -1678,7 +1593,7 @@ const glassServicePages: GlassServicePageSeed[] = [
       "window installation Charlotte NC, window replacement Monroe NC, residential windows, energy efficient windows",
     ogImageUrl: "/images/glass-door-pro/charming-suburban-home-hero-1920x1080.webp",
     content: expandedServicePageContent({
-      relatedServicesUrl: "/services/window-installation",
+      windowDesign: true,
       hero: {
         heading: "Window Installation & Replacement in Charlotte, NC",
         imageUrl: "/images/glass-door-pro/charming-suburban-home-hero-1920x1080.webp",
@@ -1827,7 +1742,6 @@ const glassServicePages: GlassServicePageSeed[] = [
       "door installation Charlotte NC, entry doors Monroe NC, patio door replacement, exterior door installer",
     ogImageUrl: "/images/glass-door-pro/door-hero.webp",
     content: expandedServicePageContent({
-      relatedServicesUrl: "/services/door-installation",
       hero: {
         heading: "Door Installation in Charlotte, NC",
         imageUrl: "/images/glass-door-pro/door-hero.webp",
@@ -1976,7 +1890,6 @@ const glassServicePages: GlassServicePageSeed[] = [
       "window repair Charlotte NC, broken window glass, foggy window repair, seal failure repair, glass replacement",
     ogImageUrl: "/images/glass-door-pro/broken-glass-hero.webp",
     content: expandedServicePageContent({
-      relatedServicesUrl: "/services/window-repair",
       hero: {
         heading: "Window Repair in Charlotte, NC",
         imageUrl: "/images/glass-door-pro/broken-glass-hero.webp",
@@ -2125,8 +2038,7 @@ const glassServicePages: GlassServicePageSeed[] = [
       "commercial storefront glass installation Charlotte NC, aluminum storefront framing, commercial glass doors, tenant buildout glazing",
     ogImageUrl: GLASS_CHARLOTTE_STOREFRONT_PROJECT_BLOCK.props.imageUrl,
     content: expandedServicePageContent({
-      serviceAreaContent: commercialLinkedServiceAreaContent,
-      relatedCommercialUrl: "/services/commercial-storefront-glass-installation",
+      serviceAreaContent: commercialServiceAreaContent,
       hero: {
         heading: "Commercial Storefront Glass Installation in Charlotte, NC",
         imageUrl: "/images/glass-door-pro/commercial-hero-1280w.webp",
@@ -2278,8 +2190,7 @@ const glassServicePages: GlassServicePageSeed[] = [
       "commercial storefront glass replacement Charlotte NC, storefront glass repair, emergency board-up, broken storefront glass",
     ogImageUrl: "/images/glass-door-pro/storefront-glass-replacement-hero.webp",
     content: expandedServicePageContent({
-      serviceAreaContent: commercialLinkedServiceAreaContent,
-      relatedCommercialUrl: "/services/commercial-storefront-glass-replacement-repair",
+      serviceAreaContent: commercialServiceAreaContent,
       hero: {
         heading: "Commercial Storefront Glass Replacement & Repair in Charlotte, NC",
         imageUrl: "/images/glass-door-pro/storefront-glass-replacement-hero.webp",
@@ -2437,8 +2348,7 @@ const glassServicePages: GlassServicePageSeed[] = [
       "commercial door installation Charlotte NC, aluminum entry doors, glass storefront doors, commercial entrance systems",
     ogImageUrl: GLASS_COMMERCIAL_ENTRY_DOORS_PROJECT_BLOCK.props.imageUrl,
     content: expandedServicePageContent({
-      serviceAreaContent: commercialLinkedServiceAreaContent,
-      relatedCommercialUrl: "/services/commercial-door-installation",
+      serviceAreaContent: commercialServiceAreaContent,
       hero: {
         heading: "Commercial Door Installation in Charlotte, NC",
         imageUrl: "/images/glass-door-pro/storefront-door-installation-hero.webp",
@@ -2589,8 +2499,7 @@ const glassServicePages: GlassServicePageSeed[] = [
       "commercial door replacement Charlotte NC, commercial door repair, door closer repair, commercial door glass replacement",
     ogImageUrl: "/images/glass-door-pro/commercial-door-repair-hero.webp",
     content: expandedServicePageContent({
-      serviceAreaContent: commercialLinkedServiceAreaContent,
-      relatedCommercialUrl: "/services/commercial-door-replacement-repair",
+      serviceAreaContent: commercialServiceAreaContent,
       hero: {
         heading: "Commercial Door Replacement & Repair in Charlotte, NC",
         imageUrl: "/images/glass-door-pro/commercial-door-repair-hero.webp",
@@ -2751,8 +2660,7 @@ const glassServicePages: GlassServicePageSeed[] = [
       "apartment window replacement Charlotte NC, multi-family window replacement, commercial window replacement, property manager window replacement",
     ogImageUrl: "/images/glass-door-pro/commercial-window-replacement-hero-blue-sky.webp",
     content: expandedServicePageContent({
-      serviceAreaContent: commercialLinkedServiceAreaContent,
-      relatedCommercialUrl: "/services/commercial-window-replacement",
+      serviceAreaContent: commercialServiceAreaContent,
       hero: {
         heading: "Apartment & Multi-Family Window Replacement in Charlotte, NC",
         imageUrl: "/images/glass-door-pro/commercial-window-replacement-hero-blue-sky.webp",

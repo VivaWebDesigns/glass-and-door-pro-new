@@ -23,7 +23,11 @@ import {
   GLASS_COMMERCIAL_ENTRY_DOORS_PROJECT_BLOCK,
 } from "@shared/glass-charlotte-storefront-project";
 import { glassGoogleReviewDate } from "@shared/glass-review-dates";
-import { getGlassServiceSeoOverride, isGlassLegalNoindexSlug } from "@shared/glass-seo";
+import {
+  getGlassServiceSeoOverride,
+  isGlassLegalNoindexSlug,
+  isGlassServicePageSlug,
+} from "@shared/glass-seo";
 import {
   GLASS_PRIMARY_SERVICE_AREA_LINKS_HTML,
   GLASS_PRIMARY_SERVICE_AREA_NAMES,
@@ -44,7 +48,6 @@ import {
   CHARLOTTE_NEARBY_AREAS,
   CHARLOTTE_PREVIOUS_NEARBY_AREAS,
   getCityShowerPageCopy,
-  linkLocationCommercialCardToServicesHub,
 } from "@shared/glass-city-shower-pages";
 import { mergeNewGalleryImages } from "@shared/glass-gallery-sync";
 import { logger } from "../utils/logger";
@@ -136,149 +139,59 @@ function buildDisclaimerContent() {
   };
 }
 
-type CmsContentBlock = {
-  id?: string;
-  type?: string;
-  props?: Record<string, unknown>;
-};
-
-type CmsBuilderContent = {
-  blocks?: CmsContentBlock[];
-  [key: string]: unknown;
-};
-
 const commercialDoorInstallationSlug = "services-commercial-door-installation";
 const SYSTEM_RETIRED_PAGE_MARKERS = ["systemRetired", "isSystemRetired"];
 
-const residentialServicePageUrlsBySlug: Record<string, string> = {
-  "services-window-installation": "/services/window-installation",
-  "services-door-installation": "/services/door-installation",
-  "services-window-repair": "/services/window-repair",
-};
+// Service and location pages no longer end with a list of other services;
+// service pages get a fixed "View All Services" link in the layout instead.
+// Runs once per page so a section an admin adds back later is kept.
+function isRelatedServicesSection(block: unknown) {
+  if (!isRecord(block) || !isRecord(block.props)) return false;
+  const title = typeof block.props.title === "string" ? block.props.title.trim() : "";
+  if (block.type === "link-list") return /^Related (Commercial )?Services$/i.test(title);
+  return block.type === "cards-grid" && /^Other Services in /i.test(title);
+}
 
-const residentialServiceLinks = [
-  {
-    label: "Frameless Showers",
-    description: "Custom frameless glass shower doors and enclosures.",
-    url: "/services/frameless-showers",
-  },
-  {
-    label: "Window Installation",
-    description: "For whole-bathroom or whole-home remodels.",
-    url: "/services/window-installation",
-  },
-  {
-    label: "Door Installation",
-    description: "Entry, patio, and interior doors.",
-    url: "/services/door-installation",
-  },
-  {
-    label: "Window Repair",
-    description: "Foggy glass, broken panes, seal failures, and hardware.",
-    url: "/services/window-repair",
-  },
-];
-
-const commercialServiceLinks = [
-  {
-    label: "Commercial Storefront Glass Installation",
-    description:
-      "Aluminum framing, fixed glass panels, and storefront doors for new construction, tenant buildouts, and commercial renovations.",
-    url: "/services/commercial-storefront-glass-installation",
-  },
-  {
-    label: "Commercial Storefront Glass Replacement & Repair",
-    description:
-      "Emergency board-up, broken panel replacement, and storefront glass repair for Charlotte businesses.",
-    url: "/services/commercial-storefront-glass-replacement-repair",
-  },
-  {
-    label: "Commercial Door Replacement & Repair",
-    description:
-      "Broken glass panels, hardware failure, misaligned frames, and worn closers repaired or replaced fast.",
-    url: "/services/commercial-door-replacement-repair",
-  },
-  {
-    label: "Commercial Window Replacement",
-    description: "Apartment and multi-family window replacement with fast mobilization.",
-    url: "/services/commercial-window-replacement",
-  },
-];
-
-function buildRelatedServicesBlock(currentUrl: string): CmsContentBlock {
+export function removeRelatedServiceSections(content: unknown): InsertCmsPage["content"] | null {
+  if (!isRecord(content) || !Array.isArray(content.blocks)) return null;
+  const meta = isRecord(content._system) ? content._system : {};
+  if (meta.relatedServicesRemoved2026 === true) return null;
+  const blocks = content.blocks.filter((block) => !isRelatedServicesSection(block));
+  if (blocks.length === content.blocks.length) return null;
   return {
-    id: id(),
-    type: "link-list",
-    props: {
-      title: "Related Services",
-      columns: "1",
-      sectionBackgroundColor: "#ffffff",
-      sectionPaddingTop: "md",
-      sectionPaddingBottom: "md",
-      links: residentialServiceLinks.filter((link) => link.url !== currentUrl),
-    },
-  };
+    ...content,
+    blocks,
+    _system: { ...meta, relatedServicesRemoved2026: true },
+  } as InsertCmsPage["content"];
 }
 
-function buildRelatedCommercialServicesBlock(): CmsContentBlock {
+// Service pages list the towns in "Serving the Greater Charlotte Area" as plain
+// text, without links to the location pages. Runs once per page.
+const SERVICE_AREA_LINK_PATTERN = /<a\s[^>]*href="\/service-areas\/[^"]*"[^>]*>([\s\S]*?)<\/a>/gi;
+
+export function unlinkServiceAreaNames(content: unknown): InsertCmsPage["content"] | null {
+  if (!isRecord(content) || !Array.isArray(content.blocks)) return null;
+  const meta = isRecord(content._system) ? content._system : {};
+  if (meta.serviceAreaNamesUnlinked2026 === true) return null;
+  let changed = false;
+  const blocks = content.blocks.map((block) => {
+    if (!isRecord(block) || block.type !== "rich-text" || !isRecord(block.props)) return block;
+    const { title, content: html } = block.props;
+    if (typeof title !== "string" || !/^Serving the Greater Charlotte Area$/i.test(title.trim())) {
+      return block;
+    }
+    if (typeof html !== "string") return block;
+    const unlinked = html.replace(SERVICE_AREA_LINK_PATTERN, "$1");
+    if (unlinked === html) return block;
+    changed = true;
+    return { ...block, props: { ...block.props, content: unlinked } };
+  });
+  if (!changed) return null;
   return {
-    id: id(),
-    type: "link-list",
-    props: {
-      title: "Related Commercial Services",
-      subtitle:
-        "More commercial glass, storefront, door, and window services for Charlotte businesses.",
-      columns: "2",
-      sectionBackgroundColor: "#ffffff",
-      sectionPaddingTop: "md",
-      sectionPaddingBottom: "md",
-      links: commercialServiceLinks,
-    },
-  };
-}
-
-function hasLinkListBlock(content: unknown, title: string) {
-  if (!content || typeof content !== "object") return false;
-  const builderContent = content as CmsBuilderContent;
-  return Boolean(
-    builderContent.blocks?.some(
-      (block) => block.type === "link-list" && block.props?.title === title,
-    ),
-  );
-}
-
-function insertBlockBeforeCta(content: unknown, blockToInsert: CmsContentBlock) {
-  if (!content || typeof content !== "object") return null;
-
-  const builderContent = content as CmsBuilderContent;
-  if (!Array.isArray(builderContent.blocks)) return null;
-
-  const ctaIndex = builderContent.blocks.findLastIndex((block) => block.type === "cta");
-  const nextBlocks =
-    ctaIndex >= 0
-      ? [
-          ...builderContent.blocks.slice(0, ctaIndex),
-          blockToInsert,
-          ...builderContent.blocks.slice(ctaIndex),
-        ]
-      : [...builderContent.blocks, blockToInsert];
-
-  return {
-    ...builderContent,
-    blocks: nextBlocks,
-  };
-}
-
-function addRelatedCommercialServicesBlock(content: unknown) {
-  if (hasLinkListBlock(content, "Related Commercial Services")) return null;
-
-  return insertBlockBeforeCta(content, buildRelatedCommercialServicesBlock());
-}
-
-function addRelatedServicesBlock(content: unknown, currentUrl: string) {
-  if (hasLinkListBlock(content, "Related Services")) return null;
-
-  return insertBlockBeforeCta(content, buildRelatedServicesBlock(currentUrl));
+    ...content,
+    blocks,
+    _system: { ...meta, serviceAreaNamesUnlinked2026: true },
+  } as InsertCmsPage["content"];
 }
 
 function ensureHomepageServiceCards(content: unknown) {
@@ -873,26 +786,6 @@ const legacyPlainServiceAreaListReplacements: TextReplacement[] = [
   "Charlotte, Monroe, Indian Trail",
 ].map((list) => [list, GLASS_PRIMARY_SERVICE_AREA_NAMES]);
 
-function shouldEnsureRelatedCommercialServicesBlock(content: unknown) {
-  if (!isRecord(content)) return false;
-  const systemMeta = content._system ?? content.system;
-  return isRecord(systemMeta) && systemMeta.ensureRelatedCommercialServices === true;
-}
-
-async function ensureCommercialDoorInstallationRelatedServicesBlock() {
-  const page = await storage.cmsPages.getPageBySlug(commercialDoorInstallationSlug);
-  if (!page) return;
-  if (!shouldEnsureRelatedCommercialServicesBlock(page.content)) return;
-
-  const content = addRelatedCommercialServicesBlock(page.content);
-  if (!content) return;
-
-  await storage.cmsPages.updatePage(page.id, {
-    content,
-    updatedBy: page.updatedBy,
-  });
-}
-
 // Applies the approved service hero copy and call-first CTA order once. The
 // _system marker keeps later admin edits to these fields from being replaced.
 function applyServiceHeroRefresh(slug: string, content: unknown) {
@@ -1060,15 +953,6 @@ async function normalizeStoredCmsPages() {
         updates.noindex = true;
       }
 
-      const currentResidentialUrl = residentialServicePageUrlsBySlug[page.slug];
-      if (currentResidentialUrl) {
-        const content = addRelatedServicesBlock(
-          updates.content ?? page.content,
-          currentResidentialUrl,
-        );
-        if (content) updates.content = content as InsertCmsPage["content"];
-      }
-
       if (page.slug === "home") {
         const homeContent = updates.content ?? page.content;
         if (isRecord(homeContent) && Array.isArray(homeContent.blocks)) {
@@ -1211,11 +1095,7 @@ async function normalizeStoredCmsPages() {
           isRecord(content) && Array.isArray(content.blocks)
             ? content.blocks.findIndex((block) => isRecord(block) && block.type === "hero")
             : -1;
-        if (
-          meta.framelessGlassEnclosureHero2026 !== true &&
-          isRecord(content) &&
-          heroIndex >= 0
-        ) {
+        if (meta.framelessGlassEnclosureHero2026 !== true && isRecord(content) && heroIndex >= 0) {
           const hero = GLASS_SERVICE_HEROES[page.slug];
           const blocks = [...(content.blocks as unknown[])];
           const heroBlock = blocks[heroIndex] as Record<string, unknown>;
@@ -1542,7 +1422,6 @@ async function normalizeStoredCmsPages() {
               _system: {
                 ...citySystemMeta,
                 cityShowerPage2026: true,
-                servicesHubLink2026: true,
               },
             };
             updates.seoKeywords = cityShowerCopy.seoKeywords;
@@ -1576,23 +1455,14 @@ async function normalizeStoredCmsPages() {
           anyTestimonialsBlock: true,
         });
         if (contentWithReviews) updates.content = contentWithReviews as InsertCmsPage["content"];
+      }
 
-        const locationContent = updates.content ?? page.content;
-        const locationMeta =
-          isRecord(locationContent) && isRecord(locationContent._system)
-            ? locationContent._system
-            : {};
-        if (locationMeta.servicesHubLink2026 !== true) {
-          const linkedContent = linkLocationCommercialCardToServicesHub(
-            locationContent as InsertCmsPage["content"],
-          );
-          if (isRecord(linkedContent)) {
-            updates.content = {
-              ...linkedContent,
-              _system: { ...locationMeta, servicesHubLink2026: true },
-            };
-          }
-        }
+      const withoutRelatedServices = removeRelatedServiceSections(updates.content ?? page.content);
+      if (withoutRelatedServices) updates.content = withoutRelatedServices;
+
+      if (isGlassServicePageSlug(page.slug)) {
+        const unlinkedAreas = unlinkServiceAreaNames(updates.content ?? page.content);
+        if (unlinkedAreas) updates.content = unlinkedAreas;
       }
 
       if (Object.keys(updates).length > 0) {
@@ -1650,8 +1520,6 @@ export async function ensureSystemCmsPages() {
       }
     }),
   );
-
-  await ensureCommercialDoorInstallationRelatedServicesBlock();
 
   const existingPrivacyPolicy = await storage.cmsPages.getPageBySlug("privacy-policy");
   if (!existingPrivacyPolicy) {
