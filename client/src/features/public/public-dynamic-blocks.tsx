@@ -128,10 +128,19 @@ export function ContactFormBlock({ props = {} }: { props?: Record<string, unknow
                 withContentKeys((item, _index, itemKey) => {
                   const Icon = CONTACT_ICON_MAP[item.icon] ?? MapPin;
                   const content = <span className="whitespace-pre-line">{item.value}</span>;
-                  return (
+                  // The service area card links to the service areas hub as a whole card.
+                  const isAreaCard =
+                    !item.href &&
+                    item.icon === "MapPin" &&
+                    Boolean(summarizeServiceArea(item.value));
+                  const card = (
                     <Card
                       key={itemKey}
-                      className="hidden border-none bg-white text-slate-900 shadow-sm md:block"
+                      className={
+                        isAreaCard
+                          ? "border-none bg-white text-slate-900 shadow-sm transition-shadow group-hover:shadow-md"
+                          : "hidden border-none bg-white text-slate-900 shadow-sm md:block"
+                      }
                     >
                       <CardContent className="flex gap-4 p-6">
                         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#1a8ead] text-white">
@@ -147,11 +156,29 @@ export function ContactFormBlock({ props = {} }: { props?: Record<string, unknow
                               {content}
                             </a>
                           ) : (
-                            <p className="mt-1 text-base leading-6 text-slate-500">{content}</p>
+                            <p
+                              className={`mt-1 text-base leading-6 text-slate-500${
+                                isAreaCard ? " group-hover:text-[#1a8ead]" : ""
+                              }`}
+                            >
+                              {content}
+                            </p>
                           )}
                         </div>
                       </CardContent>
                     </Card>
+                  );
+                  return isAreaCard ? (
+                    <a
+                      key={itemKey}
+                      href="/service-areas"
+                      className="group hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a8ead] focus-visible:ring-offset-2 md:block"
+                      data-testid="link-contact-service-areas"
+                    >
+                      {card}
+                    </a>
+                  ) : (
+                    card
                   );
                 }),
               )
