@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addCityLandmarksToPage,
   buildCityShowerPageContent,
   CHARLOTTE_NEARBY_AREAS,
   getCityShowerPageCopy,
@@ -209,5 +210,41 @@ describe("buildCityShowerPageContent", () => {
   it("leaves unrecognized content untouched", () => {
     const content = { blocks: [{ id: "hero", type: "hero", props: {} }] };
     expect(buildWaxhawShowerPageContent(content)).toBe(content);
+  });
+});
+
+describe("addCityLandmarksToPage", () => {
+  const areasBlock = (content: string) => ({
+    blocks: [
+      {
+        id: "areas",
+        type: "rich-text",
+        props: { title: "Neighborhoods We Serve in and Around Stallings", content },
+      },
+    ],
+  });
+  const stored =
+    "<p>Intro</p><ul><li>Fairhaven</li><li>Chestnut Square area and surrounding subdivisions</li></ul><p>Call us.</p>";
+
+  it("adds the landmark sentence after the list and drops places outside the town", () => {
+    const updated = addCityLandmarksToPage("service-areas-stallings", areasBlock(stored)) as {
+      blocks: Array<{ props: { content: string } }>;
+    };
+    const html = updated.blocks[0].props.content;
+    expect(html).not.toContain("Chestnut Square");
+    expect(html).toMatch(
+      /^<p>Intro<\/p><ul><li>Fairhaven<\/li><\/ul><p>From homes near Stallings Municipal Park.*Stallings\.<\/p><p>Call us\.<\/p>$/,
+    );
+    expect(addCityLandmarksToPage("service-areas-stallings", updated as never)).toBeNull();
+  });
+
+  it("puts the landmark sentence in every rebuilt town page", () => {
+    for (const area of GLASS_PRIMARY_SERVICE_AREAS) {
+      const slug = getCmsSlugForPublicPath(area.href);
+      expect(getCityShowerPageCopy(slug)).not.toBeNull();
+      expect(
+        addCityLandmarksToPage(slug, areasBlock("<ul><li>A</li></ul>") as never),
+      ).not.toBeNull();
+    }
   });
 });

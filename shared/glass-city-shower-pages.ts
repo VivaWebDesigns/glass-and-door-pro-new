@@ -545,7 +545,6 @@ const stallingsCopy: CityShowerPageCopy = {
     "We install glass shower doors throughout Stallings and the nearby communities, including:",
     [
       "The neighborhoods along Stallings Road and NC-84",
-      "Chestnut Square area and surrounding subdivisions",
       "The communities connecting Stallings to Indian Trail",
       "Fairhaven and nearby residential developments",
       "The subdivisions off Potter Road and Lawyers Road",
@@ -889,9 +888,7 @@ const indianLandCopy: CityShowerPageCopy = {
     "We install glass shower doors throughout Indian Land and the surrounding Lancaster County area, including:",
     [
       "The neighborhoods along Highway 521 in Indian Land",
-      "Baxter Village and surrounding communities",
       "The subdivisions near Indian Land High School",
-      "Rea Road extension communities crossing into SC",
       "Providence Road corridor into Indian Land",
       "Foxcroft and nearby established neighborhoods",
       "The new construction communities along Doby's Bridge Road",
@@ -1095,6 +1092,83 @@ const cityShowerPageCopy: Record<string, CityShowerPageCopy> = {
   "service-areas-pineville": pinevilleCopy,
 };
 
+// One sentence of local landmarks per town, shown in the "Neighborhoods We
+// Serve" section between the neighborhood list and its closing line.
+const cityLandmarks: Record<string, string> = {
+  "service-areas-waxhaw":
+    "From the historic downtown around the Waxhaw water tower to the homes near Cane Creek Park, we install glass shower doors across Waxhaw.",
+  "areas-served-charlotte-nc":
+    "From homes near Freedom Park and the Little Sugar Creek Greenway to the streets around Independence Park, we install glass shower doors across Charlotte.",
+  "areas-served-monroe-nc":
+    "From the historic streets around the 1886 Union County Courthouse to the homes near Belk-Tonawanda Park and the Bearskin Creek Greenway, we install glass shower doors across Monroe.",
+  "service-areas-indian-trail":
+    "From homes near Crossing Paths Park and Crooked Creek Park to the neighborhoods around Chestnut Square Park, we install glass shower doors across Indian Trail.",
+  "service-areas-stallings":
+    "From homes near Stallings Municipal Park and Blair Mill Park to the historic Stevens Mill area, we install glass shower doors across Stallings.",
+  "service-areas-wesley-chapel":
+    "From the homes around Wesley Chapel Village Commons to the neighborhoods near Dogwood Park, we install glass shower doors across Wesley Chapel.",
+  "service-areas-matthews":
+    "From homes near Squirrel Lake Park and the Four Mile Creek Greenway to the historic streets around Renfrow's Hardware and the Town Green, we install glass shower doors across Matthews.",
+  "service-areas-weddington":
+    "From the homes around the historic Weddington Town Hall to the neighborhoods near Weddington Optimist Park, we install glass shower doors across Weddington.",
+  "service-areas-indian-land":
+    "From Sun City Carolina Lakes to the neighborhoods around Walnut Creek Park and the Red Ventures campus, we install glass shower doors across Indian Land.",
+  "service-areas-fort-mill":
+    "From homes near the Anne Springs Close Greenway to the neighborhoods around Millstone Park and Main Street, we install glass shower doors across Fort Mill.",
+  "service-areas-pineville":
+    "From homes near Lake Park and the Little Sugar Creek Greenway to the neighborhoods around Carolina Place, we install glass shower doors across Pineville.",
+};
+
+// Neighborhood list items that named places outside the town. Removed from the
+// copy above; listed here so already-published pages drop them too.
+const retiredAreaItems: Record<string, string[]> = {
+  "service-areas-stallings": ["Chestnut Square area and surrounding subdivisions"],
+  "service-areas-indian-land": [
+    "Baxter Village and surrounding communities",
+    "Rea Road extension communities crossing into SC",
+  ],
+};
+
+/**
+ * Adds the town's landmark sentence after the neighborhood list and drops
+ * retired list items, leaving the rest of the section as stored. Returns the
+ * html unchanged when it has no list or already has the sentence.
+ */
+export function withCityLandmarks(slug: string, html: string) {
+  const landmarks = cityLandmarks[slug];
+  let next = html;
+  for (const item of retiredAreaItems[slug] ?? []) next = next.replace(`<li>${item}</li>`, "");
+  const listEnd = next.lastIndexOf("</ul>");
+  if (landmarks && listEnd >= 0 && !next.includes(landmarks)) {
+    const at = listEnd + "</ul>".length;
+    next = `${next.slice(0, at)}<p>${landmarks}</p>${next.slice(at)}`;
+  }
+  return next;
+}
+
+function isAreasBlock(block: unknown): block is Block {
+  return (
+    isRecord(block) && block.type === "rich-text" && /Neighborhoods/i.test(title(block as Block))
+  );
+}
+
+/** Adds landmarks to an already-rebuilt location page. Null when nothing changes. */
+export function addCityLandmarksToPage(
+  slug: string,
+  content: InsertCmsPage["content"],
+): InsertCmsPage["content"] | null {
+  if (!cityLandmarks[slug] || !isRecord(content) || !Array.isArray(content.blocks)) return null;
+  let changed = false;
+  const blocks = content.blocks.map((block: unknown) => {
+    if (!isAreasBlock(block) || typeof block.props?.content !== "string") return block;
+    const html = withCityLandmarks(slug, block.props.content);
+    if (html === block.props.content) return block;
+    changed = true;
+    return withProps(block, { content: html });
+  });
+  return changed ? ({ ...content, blocks } as InsertCmsPage["content"]) : null;
+}
+
 export function getCityShowerPageCopy(slug: string) {
   return cityShowerPageCopy[slug] ?? null;
 }
@@ -1272,7 +1346,12 @@ export function buildCityShowerPageContent(
     },
     withProps(why, { cards: copy.whyCards }),
     doug,
-    areas ? withProps(areas, { title: copy.areasTitle, content: copy.areasContent }) : undefined,
+    areas
+      ? withProps(areas, {
+          title: copy.areasTitle,
+          content: withCityLandmarks(slug, copy.areasContent),
+        })
+      : undefined,
     gallery
       ? withProps(gallery, {
           images: projectImage ? [projectImage, ...galleryImages] : galleryImages,

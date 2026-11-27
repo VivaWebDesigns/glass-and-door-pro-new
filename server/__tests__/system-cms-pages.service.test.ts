@@ -354,6 +354,7 @@ describe("ensureSystemCmsPages", () => {
       showerSearchPositioning2026: true,
       locationHero2026: true,
       cityShowerPage2026: true,
+      cityLandmarks2026: true,
     });
     expect(update?.seoKeywords).toContain("glass shower door installation Waxhaw NC");
     expect(update?.content.blocks.map((block: { id: string }) => block.id)).toEqual([

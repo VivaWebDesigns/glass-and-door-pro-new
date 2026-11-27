@@ -41,6 +41,7 @@ import {
 import type { InsertCmsPage } from "@shared/schema";
 import { applyQuoteCtaRefresh } from "@shared/glass-quote-cta";
 import {
+  addCityLandmarksToPage,
   buildCityShowerPageContent,
   CHARLOTTE_NEARBY_AREAS,
   CHARLOTTE_PREVIOUS_NEARBY_AREAS,
@@ -1410,9 +1411,29 @@ async function normalizeStoredCmsPages() {
               _system: {
                 ...citySystemMeta,
                 cityShowerPage2026: true,
+                cityLandmarks2026: true,
               },
             };
             updates.seoKeywords = cityShowerCopy.seoKeywords;
+          }
+        }
+
+        // Adds the town's landmark sentence to the neighborhoods section once.
+        const landmarkContent = updates.content ?? page.content;
+        const landmarkMeta =
+          isRecord(landmarkContent) && isRecord(landmarkContent._system)
+            ? landmarkContent._system
+            : {};
+        if (landmarkMeta.cityLandmarks2026 !== true) {
+          const withLandmarks = addCityLandmarksToPage(
+            page.slug,
+            landmarkContent as InsertCmsPage["content"],
+          );
+          if (isRecord(withLandmarks)) {
+            updates.content = {
+              ...withLandmarks,
+              _system: { ...landmarkMeta, cityLandmarks2026: true },
+            };
           }
         }
       }
