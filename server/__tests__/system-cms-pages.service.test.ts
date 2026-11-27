@@ -1522,7 +1522,7 @@ describe("ensureSystemCmsPages", () => {
     expect(update?.content.blocks.map((block: { id: string }) => block.id)).toEqual(["faq", "cta"]);
   });
 
-  it("adds every service page to the homepage service cards without replacing other blocks", async () => {
+  it("keeps only layout props on the homepage services block without replacing other blocks", async () => {
     const heroBlock = {
       id: "hero",
       type: "hero",
@@ -1568,19 +1568,18 @@ describe("ensureSystemCmsPages", () => {
     expect(update.updatedBy).toBe("admin-id");
     expect(update.content.blocks[0]).toEqual(heroBlock);
     expect(update.content.blocks[2]).toEqual(faqBlock);
-    expect(update.content.blocks[1].props.cards.map((card: { link: string }) => card.link)).toEqual(
-      [
-        "/services/frameless-showers",
-        "/services/window-installation",
-        "/services/door-installation",
-        "/services/window-repair",
-        "/services/commercial-storefront-glass-installation",
-        "/services/commercial-storefront-glass-replacement-repair",
-        "/services/commercial-door-installation",
-        "/services/commercial-door-replacement-repair",
-        "/services/commercial-window-replacement",
-      ],
-    );
+    expect(update.content.blocks[1].props).not.toHaveProperty("cards");
+    expect(update.content.blocks[1].props).toMatchObject({
+      anchorId: "services",
+      variant: "home-service-gallery",
+    });
+
+    mockUpdatePage.mockClear();
+    mockGetAllPages.mockResolvedValue([
+      { id: "home-id", slug: "home", seoDescription: "Existing homepage description.", ...update },
+    ]);
+    await mod.ensureSystemCmsPages();
+    expect(mockUpdatePage).not.toHaveBeenCalled();
   });
 
   it("syncs written Google reviews, dates, and the two newest homepage reviews", async () => {

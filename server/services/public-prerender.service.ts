@@ -9,7 +9,7 @@ import {
 } from "@shared/glass-hero-heading";
 import { GLASS_GALLERY_FALLBACK_BLOCKS } from "@shared/glass-gallery-fallback";
 import {
-  GLASS_HOMEPAGE_SERVICE_CARDS,
+  GLASS_HOMEPAGE_SERVICE_GROUPS,
   GLASS_HOMEPAGE_SERVICES_LAYOUT,
 } from "@shared/glass-homepage-services";
 import {
@@ -758,11 +758,27 @@ function renderCmsBlockForSeo(
 
     case "cards-grid": {
       const variant = textProp(props, "variant");
-      const isHomeServices = variant === "home-service-gallery";
-      const cards =
-        isHomeServices && !Array.isArray(props.cards)
-          ? GLASS_HOMEPAGE_SERVICE_CARDS
-          : arrayProp<PrerenderCard>(props, "cards");
+      if (variant === "home-service-gallery") {
+        return [
+          sectionHeadingHtml(GLASS_HOMEPAGE_SERVICES_LAYOUT),
+          ...GLASS_HOMEPAGE_SERVICE_GROUPS.map((group) => {
+            const image = getServiceImage(group.imagePath);
+            const items = group.items
+              .map(
+                (item) =>
+                  `<li>${item.link ? linkHtml(item.link, item.title) : escapeHtml(item.title)}</li>`,
+              )
+              .join("");
+            return [
+              image ? photoHtml(image.src, image.alt) : "",
+              headingHtml(3, group.title),
+              `<ul>${items}</ul>`,
+            ].join("");
+          }),
+          `<p>${linkHtml(GLASS_ALL_SERVICES_CARD.href, GLASS_ALL_SERVICES_CARD.buttonText)}</p>`,
+        ].join("");
+      }
+      const cards = arrayProp<PrerenderCard>(props, "cards");
       const listTag =
         variant === "window-installation-steps"
           ? "ol"
@@ -788,7 +804,7 @@ function renderCmsBlockForSeo(
         })
         .join("");
       return [
-        sectionHeadingHtml(isHomeServices ? GLASS_HOMEPAGE_SERVICES_LAYOUT : props),
+        sectionHeadingHtml(props),
         variant === "window-installation-steps" ? photoHtml(props.imageUrl, props.imageAlt) : "",
         variant === "window-trust-band"
           ? [props.experienceValue, props.experienceTitle, props.experienceDescription]

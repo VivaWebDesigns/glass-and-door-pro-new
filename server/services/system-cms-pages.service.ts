@@ -10,10 +10,7 @@ import {
   getGlassLocationSearchCopy,
   updateGlassLocationSearchContent,
 } from "@shared/glass-location-search";
-import {
-  GLASS_HOMEPAGE_SERVICE_CARDS,
-  GLASS_HOMEPAGE_SERVICES_LAYOUT,
-} from "@shared/glass-homepage-services";
+import { GLASS_HOMEPAGE_SERVICES_LAYOUT } from "@shared/glass-homepage-services";
 import { putCallButtonFirst } from "@shared/glass-call-first";
 import { GLASS_DOUG_PORTRAIT } from "@shared/glass-doug-portrait";
 import { GLASS_SERVICE_HEROES, getGlassServiceHeroCtaProps } from "@shared/glass-service-heroes";
@@ -194,7 +191,9 @@ export function unlinkServiceAreaNames(content: unknown): InsertCmsPage["content
   } as InsertCmsPage["content"];
 }
 
-function ensureHomepageServiceCards(content: unknown) {
+// The homepage services section renders its grouped service lists from code,
+// so the block keeps only its layout props.
+function ensureHomepageServicesLayout(content: unknown) {
   if (!isRecord(content) || !Array.isArray(content.blocks)) return null;
 
   const serviceBlockIndex = content.blocks.findIndex(
@@ -210,31 +209,20 @@ function ensureHomepageServiceCards(content: unknown) {
   if (!isRecord(serviceBlock) || !isRecord(serviceBlock.props)) return null;
 
   const serviceProps = serviceBlock.props;
-  const currentCards = Array.isArray(serviceProps.cards) ? serviceProps.cards : [];
-  const currentLinks = currentCards.map((card) => (isRecord(card) ? card.link : undefined));
-  const expectedLinks = GLASS_HOMEPAGE_SERVICE_CARDS.map((card) => card.link);
   if (
+    !("cards" in serviceProps) &&
     Object.entries(GLASS_HOMEPAGE_SERVICES_LAYOUT).every(
       ([key, value]) => serviceProps[key] === value,
-    ) &&
-    currentLinks.length === expectedLinks.length &&
-    currentLinks.every((link, index) => link === expectedLinks[index])
+    )
   ) {
     return null;
   }
 
+  const { cards: _cards, ...props } = serviceProps;
   const blocks = [...content.blocks];
   blocks[serviceBlockIndex] = {
     ...serviceBlock,
-    props: {
-      ...serviceBlock.props,
-      cards:
-        currentLinks.length === expectedLinks.length &&
-        currentLinks.every((link, index) => link === expectedLinks[index])
-          ? currentCards
-          : GLASS_HOMEPAGE_SERVICE_CARDS,
-      ...GLASS_HOMEPAGE_SERVICES_LAYOUT,
-    },
+    props: { ...props, ...GLASS_HOMEPAGE_SERVICES_LAYOUT },
   };
 
   return { ...content, blocks };
@@ -974,7 +962,7 @@ async function normalizeStoredCmsPages() {
           updates.seoTitle = "Glass & Door Pro | Charlotte Glass, Door & Window Services";
         }
 
-        const content = ensureHomepageServiceCards(updates.content ?? page.content);
+        const content = ensureHomepageServicesLayout(updates.content ?? page.content);
         if (content) updates.content = content as InsertCmsPage["content"];
 
         const contentWithReviews = ensureGoogleReviewItems(updates.content ?? page.content, true);

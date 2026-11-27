@@ -117,17 +117,8 @@ describe("seedGlassPublicCms", () => {
         block.type === "cards-grid" && block.props?.anchorId === "services",
     );
 
-    expect(servicesBlock?.props.cards.map((card: { link: string }) => card.link)).toEqual([
-      "/services/frameless-showers",
-      "/services/window-installation",
-      "/services/door-installation",
-      "/services/window-repair",
-      "/services/commercial-storefront-glass-installation",
-      "/services/commercial-storefront-glass-replacement-repair",
-      "/services/commercial-door-installation",
-      "/services/commercial-door-replacement-repair",
-      "/services/commercial-window-replacement",
-    ]);
+    expect(servicesBlock?.props).toMatchObject({ variant: "home-service-gallery" });
+    expect(servicesBlock?.props).not.toHaveProperty("cards");
     expect(JSON.stringify(mockUpdatePage.mock.calls)).not.toMatch(/7am(?:\s*[-–]\s*)6pm/i);
     expect(JSON.stringify(mockUpdatePage.mock.calls)).not.toContain("7 AM to 6 PM");
 

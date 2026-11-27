@@ -1,14 +1,10 @@
-import { GLASS_HOMEPAGE_SERVICE_CARDS } from "@shared/glass-homepage-services";
-import { ArrowRight, DoorOpen, PanelsTopLeft } from "lucide-react";
-import { ServicePhotoCard } from "./service-photo-card";
+import { GLASS_HOMEPAGE_SERVICE_GROUPS } from "@shared/glass-homepage-services";
+import { GLASS_ALL_SERVICES_CARD, getServiceImage } from "@shared/glass-service-photo-cards";
+import { ArrowRight } from "lucide-react";
+import "./service-photo-card.css";
 import "./home-service-gallery.css";
-type Service = { title: string; description: string; link: string; buttonText?: string };
-export function HomeServiceGallery({ props }: { props: Record<string, unknown> }) {
-  const cards = (
-    Array.isArray(props.cards) ? props.cards : GLASS_HOMEPAGE_SERVICE_CARDS
-  ) as readonly Service[];
-  const featuredCards = cards.slice(0, 6);
-  const additionalServices = cards.slice(6);
+
+export function HomeServiceGallery() {
   return (
     <div className="home-services-gallery" data-testid="home-services-gallery">
       <header className="home-services-header">
@@ -25,37 +21,40 @@ export function HomeServiceGallery({ props }: { props: Record<string, unknown> }
           </span>
         </p>
       </header>
-      <div className="service-photo-grid">
-        {featuredCards.map((card) => (
-          <ServicePhotoCard
-            key={card.link}
-            title={card.title}
-            description={card.description}
-            href={card.link}
-            buttonText={card.buttonText}
-            wholeCardLink
-          />
-        ))}
+      <div className="home-services-groups">
+        {GLASS_HOMEPAGE_SERVICE_GROUPS.map((group) => {
+          const image = getServiceImage(group.imagePath);
+          return (
+            <section key={group.title} className="home-services-group">
+              {image && (
+                <img
+                  src={image.src}
+                  alt={image.alt}
+                  width={1200}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+              <div className="home-services-group-copy">
+                <h3>{group.title}</h3>
+                <ul>
+                  {group.items.map((item) => (
+                    <li key={item.title}>
+                      {item.link ? <a href={item.link}>{item.title}</a> : item.title}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          );
+        })}
       </div>
-      {additionalServices.length > 0 && (
-        <nav className="home-services-additional" aria-label="More commercial services">
-          <h3>More commercial services</h3>
-          <ul>
-            {additionalServices.map((service) => {
-              const ServiceIcon = service.link.includes("window") ? PanelsTopLeft : DoorOpen;
-              return (
-                <li key={service.link}>
-                  <a href={service.link}>
-                    <ServiceIcon className="home-services-additional-icon" aria-hidden="true" />
-                    <span>{service.title}</span>
-                    <ArrowRight aria-hidden="true" />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      )}
+      <div className="home-services-hub">
+        <a className="service-hub-link" href={GLASS_ALL_SERVICES_CARD.href}>
+          {GLASS_ALL_SERVICES_CARD.buttonText} <ArrowRight aria-hidden="true" />
+        </a>
+      </div>
     </div>
   );
 }

@@ -861,7 +861,7 @@ function CardsGridBlock({ props }: { props: Record<string, unknown> }) {
     )
   )
     return <WindowServiceSection props={props} />;
-  if (props.variant === "home-service-gallery") return <HomeServiceGallery props={props} />;
+  if (props.variant === "home-service-gallery") return <HomeServiceGallery />;
   const cols = str(props.columns) || "3";
   const colsClass =
     cols === "2"
