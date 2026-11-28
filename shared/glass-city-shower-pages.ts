@@ -1096,17 +1096,37 @@ const cityShowerPageCopy: Record<string, CityShowerPageCopy> = {
 // Serve" section between the neighborhood list and its closing line.
 const cityLandmarks: Record<string, string> = {
   "service-areas-waxhaw":
-    "From the historic downtown around the Waxhaw water tower to the homes near Cane Creek Park, we install glass shower doors across Waxhaw.",
+    "From the historic Overhead Bridge and the 1941 water tank downtown to the R.J. Belk Store, we install glass shower doors across Waxhaw.",
   "areas-served-charlotte-nc":
-    "From homes near Freedom Park and the Little Sugar Creek Greenway to the streets around Independence Park, we install glass shower doors across Charlotte.",
+    "From Freedom Park to Romare Bearden Park and the NASCAR Hall of Fame Uptown, we install glass shower doors across Charlotte.",
   "areas-served-monroe-nc":
     "From the historic streets around the 1886 Union County Courthouse to the homes near Belk-Tonawanda Park and the Bearskin Creek Greenway, we install glass shower doors across Monroe.",
   "service-areas-indian-trail":
-    "From homes near Crossing Paths Park and Crooked Creek Park to the neighborhoods around Chestnut Square Park, we install glass shower doors across Indian Trail.",
+    "From the Cultural Arts Center in the old town hall to Crooked Creek Park, we install glass shower doors across Indian Trail.",
   "service-areas-stallings":
     "From homes near Stallings Municipal Park and Blair Mill Park to the historic Stevens Mill area, we install glass shower doors across Stallings.",
   "service-areas-wesley-chapel":
     "From the homes around Wesley Chapel Village Commons to the neighborhoods near Dogwood Park, we install glass shower doors across Wesley Chapel.",
+  "service-areas-matthews":
+    "From the Nancy Reid House and the Matthews Train Depot to Stumptown Park, we install glass shower doors across Matthews.",
+  "service-areas-weddington":
+    "From the historic Thomas-Wrenn House, now Weddington's Town Hall, to Weddington Optimist Park, we install glass shower doors across Weddington.",
+  "service-areas-indian-land":
+    "From homes near Walnut Creek Park to communities along the US 521 corridor, we install glass shower doors across Indian Land.",
+  "service-areas-fort-mill":
+    "From the historic storefronts on Main Street to the Anne Springs Close Greenway, we install glass shower doors across Fort Mill.",
+  "service-areas-pineville":
+    "From the President James K. Polk State Historic Site to the historic storefronts on Main Street, we install glass shower doors across Pineville.",
+};
+
+// Earlier landmark sentences, replaced on already-published pages.
+const retiredLandmarks: Record<string, string> = {
+  "service-areas-waxhaw":
+    "From the historic downtown around the Waxhaw water tower to the homes near Cane Creek Park, we install glass shower doors across Waxhaw.",
+  "areas-served-charlotte-nc":
+    "From homes near Freedom Park and the Little Sugar Creek Greenway to the streets around Independence Park, we install glass shower doors across Charlotte.",
+  "service-areas-indian-trail":
+    "From homes near Crossing Paths Park and Crooked Creek Park to the neighborhoods around Chestnut Square Park, we install glass shower doors across Indian Trail.",
   "service-areas-matthews":
     "From homes near Squirrel Lake Park and the Four Mile Creek Greenway to the historic streets around Renfrow's Hardware and the Town Green, we install glass shower doors across Matthews.",
   "service-areas-weddington":
@@ -1131,13 +1151,15 @@ const retiredAreaItems: Record<string, string[]> = {
 
 /**
  * Adds the town's landmark sentence after the neighborhood list and drops
- * retired list items, leaving the rest of the section as stored. Returns the
+ * retired list items and landmark sentences, leaving the rest of the section as stored. Returns the
  * html unchanged when it has no list or already has the sentence.
  */
 export function withCityLandmarks(slug: string, html: string) {
   const landmarks = cityLandmarks[slug];
   let next = html;
   for (const item of retiredAreaItems[slug] ?? []) next = next.replace(`<li>${item}</li>`, "");
+  const retired = retiredLandmarks[slug];
+  if (retired) next = next.replace(`<p>${retired}</p>`, "");
   const listEnd = next.lastIndexOf("</ul>");
   if (landmarks && listEnd >= 0 && !next.includes(landmarks)) {
     const at = listEnd + "</ul>".length;

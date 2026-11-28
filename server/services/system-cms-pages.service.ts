@@ -1428,19 +1428,21 @@ async function normalizeStoredCmsPages() {
                 ...citySystemMeta,
                 cityShowerPage2026: true,
                 cityLandmarks2026: true,
+                cityLandmarksRevised2026: true,
               },
             };
             updates.seoKeywords = cityShowerCopy.seoKeywords;
           }
         }
 
-        // Adds the town's landmark sentence to the neighborhoods section once.
+        // Adds the town's landmark sentence to the neighborhoods section once,
+        // replacing an earlier sentence for that town.
         const landmarkContent = updates.content ?? page.content;
         const landmarkMeta =
           isRecord(landmarkContent) && isRecord(landmarkContent._system)
             ? landmarkContent._system
             : {};
-        if (landmarkMeta.cityLandmarks2026 !== true) {
+        if (landmarkMeta.cityLandmarksRevised2026 !== true) {
           const withLandmarks = addCityLandmarksToPage(
             page.slug,
             landmarkContent as InsertCmsPage["content"],
@@ -1448,7 +1450,7 @@ async function normalizeStoredCmsPages() {
           if (isRecord(withLandmarks)) {
             updates.content = {
               ...withLandmarks,
-              _system: { ...landmarkMeta, cityLandmarks2026: true },
+              _system: { ...landmarkMeta, cityLandmarks2026: true, cityLandmarksRevised2026: true },
             };
           }
         }

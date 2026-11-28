@@ -238,6 +238,19 @@ describe("addCityLandmarksToPage", () => {
     expect(addCityLandmarksToPage("service-areas-stallings", updated as never)).toBeNull();
   });
 
+  it("replaces an earlier landmark sentence with the current one", () => {
+    const old =
+      "<ul><li>A</li></ul><p>From the historic downtown around the Waxhaw water tower to the homes near Cane Creek Park, we install glass shower doors across Waxhaw.</p><p>Call us.</p>";
+    const updated = addCityLandmarksToPage("service-areas-waxhaw", areasBlock(old)) as {
+      blocks: Array<{ props: { content: string } }>;
+    };
+    const html = updated.blocks[0].props.content;
+    expect(html).not.toContain("Cane Creek Park");
+    expect(html).toMatch(
+      /^<ul><li>A<\/li><\/ul><p>From the historic Overhead Bridge.*Waxhaw\.<\/p><p>Call us\.<\/p>$/,
+    );
+  });
+
   it("puts the landmark sentence in every rebuilt town page", () => {
     for (const area of GLASS_PRIMARY_SERVICE_AREAS) {
       const slug = getCmsSlugForPublicPath(area.href);
