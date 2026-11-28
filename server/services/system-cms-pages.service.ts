@@ -48,6 +48,7 @@ import {
   getCityShowerPageCopy,
 } from "@shared/glass-city-shower-pages";
 import { mergeNewGalleryImages } from "@shared/glass-gallery-sync";
+import { withRelatedServices } from "@shared/glass-related-services";
 import { logger } from "../utils/logger";
 
 function id() {
@@ -140,14 +141,29 @@ function buildDisclaimerContent() {
 const commercialDoorInstallationSlug = "services-commercial-door-installation";
 const SYSTEM_RETIRED_PAGE_MARKERS = ["systemRetired", "isSystemRetired"];
 
-// Service and location pages no longer end with a list of other services;
-// service pages get a fixed "View All Services" link in the layout instead.
+// Location pages no longer end with an "Other Services in {city}" grid.
 // Runs once per page so a section an admin adds back later is kept.
 function isRelatedServicesSection(block: unknown) {
   if (!isRecord(block) || !isRecord(block.props)) return false;
   const title = typeof block.props.title === "string" ? block.props.title.trim() : "";
-  if (block.type === "link-list") return /^Related (Commercial )?Services$/i.test(title);
   return block.type === "cards-grid" && /^Other Services in /i.test(title);
+}
+
+// Service pages end with three related service cards before the closing CTA.
+// Runs once per page so later admin edits to the section are kept.
+export function restoreRelatedServices(
+  slug: string,
+  content: unknown,
+): InsertCmsPage["content"] | null {
+  if (!isRecord(content)) return null;
+  const meta = isRecord(content._system) ? content._system : {};
+  if (meta.relatedServicesRestored2026 === true) return null;
+  const restored = withRelatedServices(slug, content, id);
+  if (!restored) return null;
+  return {
+    ...restored,
+    _system: { ...meta, relatedServicesRestored2026: true },
+  } as InsertCmsPage["content"];
 }
 
 export function removeRelatedServiceSections(content: unknown): InsertCmsPage["content"] | null {
@@ -1470,6 +1486,8 @@ async function normalizeStoredCmsPages() {
       if (withoutRelatedServices) updates.content = withoutRelatedServices;
 
       if (isGlassServicePageSlug(page.slug)) {
+        const withRelated = restoreRelatedServices(page.slug, updates.content ?? page.content);
+        if (withRelated) updates.content = withRelated;
         const unlinkedAreas = unlinkServiceAreaNames(updates.content ?? page.content);
         if (unlinkedAreas) updates.content = unlinkedAreas;
       }

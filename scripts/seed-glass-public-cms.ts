@@ -2,6 +2,7 @@ import { applyWindowDesign } from "../shared/glass-window-design";
 import { GLASS_HOME_HERO_HEADING } from "../shared/glass-hero-heading";
 import { GLASS_SHOWER_BENEFITS } from "../shared/glass-shower-benefits";
 import { HOME_SOCIAL_IMAGE, HOME_DESKTOP_HERO_IMAGE } from "../shared/glass-hero-images";
+import { withRelatedServices } from "../shared/glass-related-services";
 import { randomUUID } from "crypto";
 import { pathToFileURL } from "url";
 import type { storage as storageInstance } from "../server/storage";
@@ -2807,7 +2808,10 @@ const glassServicePages: GlassServicePageSeed[] = [
       },
     }),
   },
-];
+].map((page) => ({
+  ...page,
+  content: withRelatedServices(page.slug, page.content, uid) ?? page.content,
+}));
 
 type GlassCityPageSeed = {
   title: string;

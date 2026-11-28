@@ -111,7 +111,7 @@ describe("ensureSystemCmsPages", () => {
         slug,
         updatedBy: "editor",
         content: {
-          _system: { charlotteStorefrontProject2026: true },
+          _system: { charlotteStorefrontProject2026: true, relatedServicesRestored2026: true },
           blocks:
             slug === "services-commercial-door-installation"
               ? [intro, legacyProject, details]
@@ -154,6 +154,7 @@ describe("ensureSystemCmsPages", () => {
   it("adds the SouthPark feature before the shower gallery once and preserves later CMS edits", async () => {
     const content = {
       _system: {
+        relatedServicesRestored2026: true,
         serviceHeroCallFirst2026: true,
         serviceHeroLocation2026: true,
         callFirstButtons2026: true,
@@ -383,6 +384,7 @@ describe("ensureSystemCmsPages", () => {
         seoDescription: "Frameless description",
         updatedBy: "editor",
         content: {
+          _system: { relatedServicesRestored2026: true },
           blocks: [
             {
               id: "hero",
@@ -409,6 +411,7 @@ describe("ensureSystemCmsPages", () => {
             serviceHeroCallFirst2026: true,
             serviceHeroLocation2026: true,
             callFirstButtons2026: true,
+            relatedServicesRestored2026: true,
           },
           blocks: [{ id: "hero", type: "hero", props: { subheading: "<p>Later edit.</p>" } }],
         },
@@ -423,6 +426,7 @@ describe("ensureSystemCmsPages", () => {
     expect(alreadyApplied?.[1]?.content).toBeUndefined();
     const update = mockUpdatePage.mock.calls.find(([id]) => id === "frameless-id")?.[1];
     expect(update.content._system).toEqual({
+      relatedServicesRestored2026: true,
       serviceHeroCallFirst2026: true,
       serviceHeroLocation2026: true,
       callFirstButtons2026: true,
@@ -675,7 +679,7 @@ describe("ensureSystemCmsPages", () => {
       slug,
       seoTitle: "Service in Charlotte & Monroe, NC",
       seoDescription: "Original Charlotte and Monroe description.",
-      content: { blocks: [] },
+      content: { _system: { relatedServicesRestored2026: true }, blocks: [] },
       updatedBy: "editor",
     }));
     mockGetAllPages.mockResolvedValue(pages);
@@ -1153,6 +1157,7 @@ describe("ensureSystemCmsPages", () => {
         slug: "services-commercial-storefront-glass-installation",
         seoDescription: "Already clean.",
         content: {
+          _system: { relatedServicesRestored2026: true },
           blocks: [
             unchangedBlock,
             {
@@ -1419,7 +1424,7 @@ describe("ensureSystemCmsPages", () => {
     expect(updates).toContain("South Charlotte home base");
   });
 
-  it("removes related services sections and unlinks service-area towns once", async () => {
+  it("restores three related service cards and unlinks service-area towns once", async () => {
     const areaBlock = {
       id: "areas",
       type: "rich-text",
@@ -1451,7 +1456,7 @@ describe("ensureSystemCmsPages", () => {
         content: {
           _system: {
             callFirstButtons2026: true,
-            relatedServicesRemoved2026: true,
+            relatedServicesRestored2026: true,
             serviceAreaNamesUnlinked2026: true,
           },
           blocks: [
@@ -1479,15 +1484,24 @@ describe("ensureSystemCmsPages", () => {
     const [pageId, update] = mockUpdatePage.mock.calls[0];
     expect(pageId).toBe("window-installation-id");
     expect(update.updatedBy).toBe("admin-id");
-    expect(update.content.blocks.map((block: { id: string }) => block.id)).toEqual([
-      "areas",
+    const blocks = update.content.blocks;
+    expect(blocks.map((block: { type: string }) => block.type)).toEqual([
+      "rich-text",
+      "link-list",
       "cta",
     ]);
-    expect(update.content.blocks[0].props.content).toBe(
+    expect(blocks[1].id).not.toBe("related");
+    expect(blocks[1].props.title).toBe("Related Services");
+    expect(blocks[1].props.links.map((link: { url: string }) => link.url)).toEqual([
+      "/services/frameless-showers",
+      "/services/door-installation",
+      "/services/window-repair",
+    ]);
+    expect(blocks[0].props.content).toBe(
       '<p>Including: Charlotte, Fort Mill, and surrounding areas. <a href="/contact">Contact us</a>.</p>',
     );
     expect(update.content._system).toMatchObject({
-      relatedServicesRemoved2026: true,
+      relatedServicesRestored2026: true,
       serviceAreaNamesUnlinked2026: true,
     });
   });
