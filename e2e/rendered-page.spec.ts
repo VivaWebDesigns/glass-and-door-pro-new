@@ -51,7 +51,7 @@ test("public service page renders content and non-duplicated schema", async ({ p
 
   const identities = schemas.map((schema) => schemaIdentity(schema)).filter(Boolean);
   expect(identities.length).toBe(new Set(identities).size);
-  expect(schemas.some((schema) => schema["@type"] === "LocalBusiness")).toBe(true);
+  expect(schemas.some((schema) => schema["@type"] === "HomeAndConstructionBusiness")).toBe(true);
   expect(schemas.some((schema) => schema["@type"] === "Service")).toBe(true);
   expect(schemas.some((schema) => schema["@type"] === "BreadcrumbList")).toBe(true);
 });
