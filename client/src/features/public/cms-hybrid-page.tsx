@@ -251,11 +251,19 @@ function CmsPageBody({ page }: { page: CmsPage }) {
   );
   const blocks = parsedBlocks
     .filter((block) => !shouldHideServiceAreaWorkGallery(page.slug, block))
-    .map((block, index) =>
-      page.slug === "gallery" && index === 0 && block.type === "section-header"
-        ? { ...block, props: { ...block.props, sectionHeadingLevel: "h1" } }
-        : block,
-    );
+    .map((block, index) => {
+      if (page.slug === "gallery" && index === 0 && block.type === "section-header") {
+        return { ...block, props: { ...block.props, sectionHeadingLevel: "h1" } };
+      }
+      if (
+        page.slug === "home" &&
+        block.type === "contact-form" &&
+        block.props.anchorId === "contact"
+      ) {
+        return { ...block, props: { ...block.props, showBusinessMap: true } };
+      }
+      return block;
+    });
 
   if (blocks.length === 0) {
     return (

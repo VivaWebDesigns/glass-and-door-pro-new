@@ -189,6 +189,15 @@ export function ContactFormBlock({ props = {} }: { props?: Record<string, unknow
                 linkClassName="public-text-link hover:text-[hsl(var(--public-text-link-hover))]"
               />
             )}
+            {props.showBusinessMap === true && (
+              <iframe
+                title="Glass & Door Pro on Google Maps"
+                src="https://www.google.com/maps/embed?origin=mfe&pb=!1m3!3m2!1m1!4s17384294382847284691"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="block h-[200px] w-full rounded-xl border-0 bg-white shadow-sm"
+              />
+            )}
           </div>
         </div>
       </section>

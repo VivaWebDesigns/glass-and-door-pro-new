@@ -59,7 +59,7 @@ export function securityHeaders(): RequestHandler {
           "https://*.r2.cloudflarestorage.com",
           "https://*.r2.dev",
         ],
-        frameSrc: ["'self'", "https://www.googletagmanager.com"],
+        frameSrc: ["'self'", "https://www.googletagmanager.com", "https://www.google.com/maps/embed"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],
