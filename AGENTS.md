@@ -57,6 +57,33 @@ This repo is worked on from two computers with both Claude and Codex, so local `
 11. Trust/process rule:
     There should be no mystery unpublished work sitting in the tree. Inspect, commit, push, and report clearly.
 
+## Public page schema (JSON-LD)
+
+Use this as the target for future schema work. As of December 14, 2026, the shared renderers still output the full business record on interior pages. This note does not change that behavior.
+
+Caleb Ulku recommends `Organization` and `WebSite` on every public page. Reserve full `LocalBusiness` markup for the Google Business Profile (GBP) landing page. Miles Hayat also recommends keeping business-wide location and reputation details there. Confirm which URL the GBP website button points to before changing placement. The plan below assumes it points to the homepage.
+
+### Glass & Door Pro page plan
+
+In addition to the site-wide types, use the following markup where the page content supports it.
+
+| Page | Additional schema |
+| --- | --- |
+| Homepage (assumed GBP landing page) | Full `HomeAndConstructionBusiness` (a `LocalBusiness` subtype) and `Service` for the primary offering |
+| Services hub | `Service` with the nine-service `OfferCatalog`, plus `BreadcrumbList` |
+| Individual service and city pages | Page-specific `Service`, `BreadcrumbList`, and `FAQPage` when the questions and answers are visible |
+| Service areas hub | `ItemList` and `BreadcrumbList` |
+| Gallery, reviews, and legal pages | `BreadcrumbList` |
+
+Keep one business identity. Use `https://glassanddoorpro.com/#business` for the organization and as the `provider.@id` on services. On the GBP landing page, use the more specific business type for that same entity. Keep the full address, coordinates, hours, service area list, and business profiles there. A city service can still specify its own `areaServed`. Breadcrumbs describe page hierarchy and do not replace the provider relationship.
+
+When implementing, check both the initial HTML and the rendered JSON-LD. Review [shared schema helpers](shared/glass-seo.ts), [server prerendering](server/services/public-prerender.service.ts), and [client rendering](client/src/features/public/cms-hybrid-page.tsx).
+
+### AI SEO Mastery Pro sources (member access)
+
+- Caleb Ulku — [Master schema list](https://www.skool.com/ai-seo-mastery-pro/master-schema-list), [Schema or not to Schema?](https://www.skool.com/ai-seo-mastery-pro/schema-or-not-to-schema), and [Schema Question](https://www.skool.com/ai-seo-mastery-pro/schema-question-2)
+- Miles Hayat — [AI Schema](https://www.skool.com/ai-seo-mastery-pro/ai-schema)
+
 ## Post-push deployment boundary
 
 Once the requested changes have been pushed successfully, do not poll Railway, inspect Railway deployment status or logs, wait for a Railway deployment, fetch or curl the production website or API, or run `git pull` to determine whether Railway has deployed the changes.
