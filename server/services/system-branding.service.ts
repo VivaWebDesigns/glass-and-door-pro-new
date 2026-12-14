@@ -1,3 +1,4 @@
+import { GLASS_MAPS_URL } from "@shared/glass-seo";
 import { storage } from "../storage";
 
 export const GLASS_COMPANY_ADDRESS = "6135 Park South Drive\nSuite 542\nCharlotte, NC 28210";
@@ -11,9 +12,10 @@ const LEGACY_GLASS_COMPANY_ADDRESSES = new Set([
 ]);
 
 export async function ensureSystemBranding() {
-  const [currentAddress, currentName, currentSeo] = await Promise.all([
+  const [currentAddress, currentName, currentMapsUrl, currentSeo] = await Promise.all([
     storage.settings.getSetting("company_address"),
     storage.settings.getSetting("company_name"),
+    storage.settings.getSetting("company_google_business_url"),
     storage.seoSettings.get(),
   ]);
 
@@ -25,6 +27,15 @@ export async function ensureSystemBranding() {
     await storage.settings.upsertSetting(
       "company_address",
       GLASS_COMPANY_ADDRESS,
+      "branding",
+      false,
+    );
+  }
+
+  if (currentMapsUrl?.trim() === "https://maps.app.goo.gl/ELmWfCJfcXkiqahA6") {
+    await storage.settings.upsertSetting(
+      "company_google_business_url",
+      GLASS_MAPS_URL,
       "branding",
       false,
     );

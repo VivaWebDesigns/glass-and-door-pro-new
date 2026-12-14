@@ -34,7 +34,7 @@ import {
 import { GLASS_PRIVACY_POLICY_HTML } from "../shared/glass-privacy-policy";
 import { glassGoogleReviewDate } from "../shared/glass-review-dates";
 import { GLASS_NEW_GOOGLE_REVIEWS } from "../shared/glass-new-reviews";
-import { isGlassLegalNoindexSlug } from "../shared/glass-seo";
+import { GLASS_MAPS_URL, isGlassLegalNoindexSlug } from "../shared/glass-seo";
 import {
   getGlassLocationSearchCopy,
   updateGlassLocationSearchContent,
@@ -4616,7 +4616,7 @@ const brandingSettings: Record<string, string> = {
   company_name: "Glass & Door Pro",
   company_address: "6135 Park South Drive\nSuite 542\nCharlotte, NC 28210",
   company_phone_numbers: "(704) 771-6111",
-  company_google_business_url: "https://maps.app.goo.gl/ELmWfCJfcXkiqahA6",
+  company_google_business_url: GLASS_MAPS_URL,
   frontend_body_font: "inter",
   frontend_heading_font: "manrope",
   brand_primary_color: "#0F172A",

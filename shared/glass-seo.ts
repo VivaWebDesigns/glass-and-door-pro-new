@@ -10,6 +10,8 @@ export const GLASS_BUSINESS_ID = `${GLASS_SITE_URL}/#business`;
 export const GLASS_DEFAULT_OG_IMAGE = "/images/glass-door-pro/brand/logo-og-1200x630-white-bg.png";
 export const GLASS_LOGO = "/images/glass-door-pro/brand/logo-full-white-bg.png";
 export const GLASS_GOOGLE_PROFILE_URL = "https://www.google.com/search?kgmid=/g/11nmlbmmkm";
+export const GLASS_MAPS_URL =
+  "https://www.google.com/maps/place/Glass+%26+Door+Pro/@35.147497,-80.842957,17z/data=!3m1!4b1!4m6!3m5!1s0x885431aeeb05114b:0xf1416ba2a06e55d3!8m2!3d35.147497!4d-80.842957!16s%2Fg%2F11nmlbmmkm";
 export const GLASS_LEGAL_NOINDEX_SLUGS = ["privacy-policy", "terms-of-service"] as const;
 
 export function isGlassLegalNoindexSlug(slug: string) {
@@ -410,6 +412,58 @@ export function isGlassServicePageSlug(slug: string) {
   return Boolean(servicePageNames[slug]);
 }
 
+const businessServiceNames: Record<string, string> = {
+  "/services/frameless-showers": "Frameless Shower Door Installation",
+  "/services/window-installation": "Window Installation & Replacement",
+  "/services/door-installation": "Residential Door Installation",
+};
+
+const businessExpertise = [
+  "Glass installation and glazing",
+  "Frameless shower doors",
+  "Custom glass shower enclosures",
+  "Semi-frameless shower doors",
+  "Sliding glass shower doors",
+  "Tempered safety glass",
+  "Low-iron glass",
+  "Residential window installation",
+  "Replacement windows",
+  "Energy-efficient window installation",
+  "Insulated glass unit replacement",
+  "Foggy window repair",
+  "Broken window glass replacement",
+  "Window seal failure",
+  "Residential door installation",
+  "Entry door installation",
+  "Patio door installation",
+  "Storm door installation",
+  "French door installation",
+  "Door frame repair and replacement",
+  "Commercial storefront glass installation",
+  "Commercial storefront glass replacement",
+  "Commercial storefront glass repair",
+  "Aluminum storefront system installation",
+  "Commercial glazing",
+  "Emergency glass board-up",
+  "Commercial door installation",
+  "Commercial door replacement",
+  "Commercial door repair",
+  "Commercial glass door installation",
+  "Aluminum entrance door installation",
+  "Commercial door hardware installation and replacement",
+  "Commercial door frame repair and alignment",
+  "Commercial window replacement",
+  "Apartment and multi-family window replacement",
+  "New construction window replacement",
+];
+
+const businessImages = [
+  "frameless-showers/01.webp",
+  "windows/11.webp",
+  "doors/04.webp",
+  "commercial-glass/commercial-storefront-glass-installation.webp",
+];
+
 // The same business record on every page; a city page's city goes on its Service instead.
 export function buildGlassLocalBusinessLd(siteUrl = GLASS_SITE_URL): JsonLdObject {
   return {
@@ -422,8 +476,46 @@ export function buildGlassLocalBusinessLd(siteUrl = GLASS_SITE_URL): JsonLdObjec
     telephone: "+1-704-771-6111",
     email: "Doug@GlassandDoorPro.com",
     logo: absoluteGlassUrl(GLASS_LOGO, siteUrl),
-    image: absoluteGlassUrl(GLASS_DEFAULT_OG_IMAGE, siteUrl),
-    sameAs: [GLASS_GOOGLE_PROFILE_URL],
+    image: businessImages.map((path) =>
+      absoluteGlassUrl(`/images/glass-door-pro/gallery/${path}`, siteUrl),
+    ),
+    description: [
+      "Glass & Door Pro is an owner-operated glass, window, and door company based in Charlotte, NC. We specialize in custom frameless shower doors and glass enclosures. We also install, replace, and repair residential windows and install entry, patio, storm, and French doors.",
+      "For commercial properties, we install and repair storefront glass and provide emergency board-up services. We install, repair, and replace commercial doors. We also replace windows in apartments and multi-family buildings.",
+      "Owner Doug Adams brings more than 15 years of industry experience to every project. We serve Greater Charlotte and surrounding communities in North and South Carolina.",
+    ].join("\n\n"),
+    foundingDate: "2021",
+    founder: {
+      "@type": "Person",
+      "@id": `${GLASS_SITE_URL}/#doug-adams`,
+      name: "Doug Adams",
+      jobTitle: "Owner",
+      worksFor: { "@id": GLASS_BUSINESS_ID },
+    },
+    knowsAbout: businessExpertise,
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Glass, Window & Door Services",
+      itemListElement: serviceHubOffers.map(([name, path]) => {
+        const url = absoluteGlassUrl(path, siteUrl);
+        return {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            "@id": `${url}#service`,
+            name: businessServiceNames[path] ?? name,
+            url,
+          },
+        };
+      }),
+    },
+    sameAs: [
+      GLASS_GOOGLE_PROFILE_URL,
+      "https://www.yellowpages.com/charlotte-nc/mip/glass-door-pro-582730252",
+      "https://www.manta.com/c/m1hf3j1/glass-door-pro",
+      "https://www.provenexpert.com/en-us/glass-door-pro/",
+    ],
+    hasMap: GLASS_MAPS_URL,
     priceRange: "$$",
     address: {
       "@type": "PostalAddress",
@@ -433,7 +525,7 @@ export function buildGlassLocalBusinessLd(siteUrl = GLASS_SITE_URL): JsonLdObjec
       postalCode: "28210",
       addressCountry: "US",
     },
-    geo: { "@type": "GeoCoordinates", latitude: 35.1475, longitude: -80.8432 },
+    geo: { "@type": "GeoCoordinates", latitude: 35.147497, longitude: -80.842957 },
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",

@@ -32,7 +32,16 @@ describe("glass SEO helpers", () => {
       name: "Glass & Door Pro",
       url: "https://glassanddoorpro.com/",
       logo: "https://glassanddoorpro.com/images/glass-door-pro/brand/logo-full-white-bg.png",
-      sameAs: ["https://www.google.com/search?kgmid=/g/11nmlbmmkm"],
+      sameAs: [
+        "https://www.google.com/search?kgmid=/g/11nmlbmmkm",
+        "https://www.yellowpages.com/charlotte-nc/mip/glass-door-pro-582730252",
+        "https://www.manta.com/c/m1hf3j1/glass-door-pro",
+        "https://www.provenexpert.com/en-us/glass-door-pro/",
+      ],
+      foundingDate: "2021",
+      founder: { name: "Doug Adams", jobTitle: "Owner" },
+      geo: { latitude: 35.147497, longitude: -80.842957 },
+      hasMap: expect.stringContaining("35.147497,-80.842957"),
     });
     expect(business.areaServed).toHaveLength(11);
   });
