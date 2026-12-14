@@ -6,6 +6,7 @@ import {
   getHomeHeroHeadingParts,
   GLASS_HOME_HERO_INTRO,
   getCmsHeroHeadingParts,
+  SERVICES_HUB_HERO,
 } from "@shared/glass-hero-heading";
 import { GLASS_GALLERY_FALLBACK_BLOCKS } from "@shared/glass-gallery-fallback";
 import {
@@ -103,9 +104,9 @@ const FALLBACK_STATIC_PAGES: Record<
   },
   "/services": {
     title: "Glass and Door Services",
-    heading: "Glass and Door Services in Charlotte, NC",
+    heading: `${SERVICES_HUB_HERO.locationHeading} ${SERVICES_HUB_HERO.heading}`,
     description: `Explore frameless showers, window installation, door installation, window repair, and commercial glass services from Glass & Door Pro in ${GLASS_PRIMARY_SERVICE_AREA_NAMES}, and nearby areas.`,
-    body: `Glass & Door Pro provides frameless shower doors, residential window installation, door installation, window repair, and commercial glass services across ${GLASS_PRIMARY_SERVICE_AREA_NAMES}, and nearby communities.`,
+    body: SERVICES_HUB_HERO.subheading,
   },
   "/service-areas": {
     title: "Service Areas",

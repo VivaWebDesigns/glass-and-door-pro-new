@@ -1244,6 +1244,13 @@
   }
 }
 
+@media (max-width: 767px) {
+  .services-hub-hero .hero-bottom-fade {
+    height: 65%;
+    background: linear-gradient(to top, rgba(7, 14, 13, 0.68), transparent);
+  }
+}
+
 /* Location heroes retain their city photos with a gentle shade behind the caption. */
 .location-service-hero [data-location-heading] .hero-bottom-fade {
   height: 65%;

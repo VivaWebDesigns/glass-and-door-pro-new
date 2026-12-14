@@ -1,3 +1,10 @@
+export const SERVICES_HUB_HERO = {
+  locationHeading: "Greater Charlotte",
+  heading: "Glass, Window & Door Services",
+  subheading:
+    "From custom frameless showers and replacement windows to entry doors and commercial storefronts, Doug personally handles every measurement and installation.",
+};
+
 export const GLASS_HOME_HERO_HEADING = {
   location: "Greater Charlotte",
   firstLine: "Windows, Doors &",

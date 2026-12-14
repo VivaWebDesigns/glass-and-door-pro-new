@@ -1,5 +1,5 @@
 import { applyWindowDesign } from "../shared/glass-window-design";
-import { GLASS_HOME_HERO_HEADING } from "../shared/glass-hero-heading";
+import { GLASS_HOME_HERO_HEADING, SERVICES_HUB_HERO } from "../shared/glass-hero-heading";
 import { GLASS_SHOWER_BENEFITS } from "../shared/glass-shower-benefits";
 import {
   HOME_SOCIAL_IMAGE,
@@ -1460,9 +1460,7 @@ function expandedServicePageContent(props: {
 const glassServicesContent: InsertCmsPage["content"] = {
   blocks: [
     serviceHero({
-      heading: "Glass and Door Services in Charlotte, NC",
-      subheading:
-        "Frameless showers, windows, and doors for your home, plus storefront glass and commercial doors for your business — measured and installed personally by Doug across Charlotte and nearby towns.",
+      ...SERVICES_HUB_HERO,
       imageUrl: SERVICES_HERO_IMAGE,
       imageAlt: SERVICES_HERO_ALT,
       imagePositionY: 42,

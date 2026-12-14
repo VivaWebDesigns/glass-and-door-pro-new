@@ -279,6 +279,16 @@ function CmsPageBody({ page }: { page: CmsPage }) {
   if (isServiceAreaPageSlug(page.slug)) {
     return <LocationServiceLayout blocks={blocks} galleryBlock={hiddenServiceAreaGallery} />;
   }
+  if (page.slug === "services" && blocks[0].type === "hero") {
+    return (
+      <>
+        <div className="service-editorial-hero services-hub-hero">
+          <PublicPageRenderer blocks={[blocks[0]]} />
+        </div>
+        <PublicPageRenderer blocks={blocks.slice(1)} />
+      </>
+    );
+  }
   if (isGlassServicePageSlug(page.slug)) {
     return <ServiceEditorialLayout blocks={blocks} />;
   }

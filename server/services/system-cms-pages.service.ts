@@ -1,5 +1,5 @@
 import { applyWindowDesign } from "@shared/glass-window-design";
-import { GLASS_HOME_HERO_HEADING } from "@shared/glass-hero-heading";
+import { GLASS_HOME_HERO_HEADING, SERVICES_HUB_HERO } from "@shared/glass-hero-heading";
 import { GLASS_SHOWER_BENEFITS } from "@shared/glass-shower-benefits";
 import {
   HOME_MOBILE_HERO_IMAGE,
@@ -1206,18 +1206,26 @@ async function normalizeStoredCmsPages() {
         const content = updates.content ?? page.content;
         if (isRecord(content) && Array.isArray(content.blocks)) {
           const [hero, ...rest] = content.blocks;
-          if (
-            isRecord(hero) &&
-            hero.type === "hero" &&
-            isRecord(hero.props) &&
-            hero.props.backgroundImageUrl === "/images/glass-door-pro/gallery-shower1-1280w.webp"
-          ) {
-            const props = {
-              ...hero.props,
-              backgroundImageUrl: SERVICES_HERO_IMAGE,
-              backgroundImageAlt: SERVICES_HERO_ALT,
-            };
-            updates.content = { ...content, blocks: [{ ...hero, props }, ...rest] };
+          if (isRecord(hero) && hero.type === "hero" && isRecord(hero.props)) {
+            const original = hero.props;
+            const props = { ...original };
+            if (props.backgroundImageUrl === "/images/glass-door-pro/gallery-shower1-1280w.webp") {
+              props.backgroundImageUrl = SERVICES_HERO_IMAGE;
+              props.backgroundImageAlt = SERVICES_HERO_ALT;
+            }
+            if (props.heading === "Glass and Door Services in Charlotte, NC") {
+              props.locationHeading = SERVICES_HUB_HERO.locationHeading;
+              props.heading = SERVICES_HUB_HERO.heading;
+            }
+            if (
+              props.subheading ===
+              "<p>Frameless showers, windows, and doors for your home, plus storefront glass and commercial doors for your business — measured and installed personally by Doug across Charlotte and nearby towns.</p>"
+            ) {
+              props.subheading = `<p>${SERVICES_HUB_HERO.subheading}</p>`;
+            }
+            if (Object.keys(props).some((key) => props[key] !== original[key])) {
+              updates.content = { ...content, blocks: [{ ...hero, props }, ...rest] };
+            }
           }
         }
       }
