@@ -1,3 +1,4 @@
+import { SERVICES_HERO_IMAGE } from "./glass-hero-images";
 import type { CmsPage } from "./schema";
 import { normalizeSeoDescription } from "./seo-description";
 import { getGlassLocationSearchCopy } from "./glass-location-search";
@@ -51,62 +52,38 @@ const serviceHubOffers = [
   ["Commercial Window Replacement", "/services/commercial-window-replacement"],
 ] as const;
 
-const serviceSocialMetadata: Record<
-  string,
-  { ogTitle: string; ogDescription: string; twitterCard: string; twitterSite?: string }
-> = {
-  "services-window-installation": {
-    ogTitle: "Window Installation & Replacement | Glass & Door Pro",
-    ogDescription:
-      "Owner-operated window installation serving Charlotte, Monroe, and the greater Union County area. Residential replacement windows, honest quotes, Saturday appointments available.",
-    twitterCard: "summary_large_image",
-    twitterSite: "@GlassDoorPro",
+export const GLASS_HUB_SEO = {
+  services: {
+    title: "Glass, Window & Door Services in Charlotte, NC | Glass & Door Pro",
+    description:
+      "Explore frameless showers, window installation and repair, entry doors, and commercial glass services in Charlotte, NC. Get a free quote from Doug.",
   },
-  "services-window-repair": {
-    ogTitle: "Window Repair Services | Glass & Door Pro",
-    ogDescription:
-      "Fix foggy windows, broken seals, failed panes, and damaged hardware without replacing the whole window. Owner-operated window repair across Charlotte and Monroe, NC.",
-    twitterCard: "summary_large_image",
-    twitterSite: "@GlassDoorPro",
+  gallery: {
+    title: "Glass, Window & Door Project Gallery | Glass & Door Pro",
+    description:
+      "See photos of frameless showers, replacement windows, entry doors, and commercial glass projects by Glass & Door Pro in the Charlotte area.",
   },
-  "services-door-installation": {
-    ogTitle: "Door Installation Services | Glass & Door Pro",
-    ogDescription:
-      "Entry doors, patio doors, storm doors, and exterior door installation. Owner-operated service across Charlotte, Monroe, and the greater Union County area. Honest pricing, clean finish.",
-    twitterCard: "summary_large_image",
-    twitterSite: "@GlassDoorPro",
+  reviews: {
+    title: "Charlotte Customer Reviews | Glass & Door Pro",
+    description:
+      "Read what Charlotte homeowners and business owners say about Doug’s work on frameless showers, windows, doors, and commercial glass.",
   },
-  "services-commercial-storefront-glass-installation": {
-    ogTitle: "Commercial Storefront Glass Installation in Charlotte, NC | Glass & Door Pro",
-    ogDescription:
-      "Commercial storefront glass installation in Charlotte, NC. Aluminum framing, fixed glass panels, and entry doors for new builds, buildouts, and renovations.",
-    twitterCard: "summary_large_image",
-  },
-  "services-commercial-storefront-glass-replacement-repair": {
-    ogTitle: "Commercial Storefront Glass Replacement & Repair Charlotte, NC | Glass & Door Pro",
-    ogDescription:
-      "Broken storefront glass in Charlotte? We board up, secure, and replace commercial storefront glass fast. Owner-operated with same-day emergency response available.",
-    twitterCard: "summary_large_image",
-  },
-  "services-commercial-door-installation": {
-    ogTitle: "Commercial Door Installation in Charlotte, NC | Glass & Door Pro",
-    ogDescription:
-      "Commercial door installation in Charlotte, NC. Aluminum entry doors, glass storefront doors, and entrance systems for new builds, buildouts, and renovations.",
-    twitterCard: "summary_large_image",
-  },
-  "services-commercial-door-replacement-repair": {
-    ogTitle: "Commercial Door Replacement & Repair Charlotte, NC | Glass & Door Pro",
-    ogDescription:
-      "Commercial door not closing right? Glass panel broken? Hardware failing? Glass & Door Pro repairs and replaces commercial doors for Charlotte businesses. Fast response, honest pricing.",
-    twitterCard: "summary_large_image",
-  },
-  "services-commercial-window-replacement": {
-    ogTitle: "Apartment & Multi-Family Window Replacement Charlotte, NC | Glass & Door Pro",
-    ogDescription:
-      "Window replacement for apartment complexes and multi-family properties in Charlotte. Fast mobilization, project manager-friendly, owner-operated. When your timeline can't wait, call Glass & Door Pro.",
-    twitterCard: "summary_large_image",
+  "service-areas": {
+    title: "Greater Charlotte Service Areas | Glass & Door Pro",
+    description:
+      "Explore Glass & Door Pro service areas across Charlotte, Union County, and nearby South Carolina for showers, windows, doors, repairs, and commercial glass.",
   },
 };
+
+export function getGlassTwitterSite(slug: string) {
+  return [
+    "services-window-installation",
+    "services-window-repair",
+    "services-door-installation",
+  ].includes(slug)
+    ? "@GlassDoorPro"
+    : null;
+}
 
 const glassServiceAreas = [
   ["Charlotte", "North Carolina"],
@@ -162,10 +139,9 @@ const servicePageNames: Record<
   "services-window-installation": {
     serviceType: "Window Installation & Replacement",
     name: "Window Installation & Replacement",
-    seoTitle:
-      "Window Installation in Charlotte & Monroe, NC | Replacement Windows | Glass & Door Pro",
+    seoTitle: "Window Installation & Replacement in Charlotte, NC | Glass & Door Pro",
     seoDescription:
-      "Professional window installation and replacement for homes across Charlotte, Monroe, Indian Trail, Matthews, and surrounding areas. Owner-operated, honest pricing, same-week appointments. Call (704) 771-6111.",
+      "Get a free quote for window installation and replacement in Charlotte, NC. Work directly with Doug from the first measurement to the final fit.",
     description:
       "Professional residential window installation and replacement serving Charlotte, Monroe, Indian Trail, Matthews, Waxhaw, and surrounding communities in the greater Charlotte metro area.",
     offerCatalogName: "Window Installation Services",
@@ -182,10 +158,9 @@ const servicePageNames: Record<
   "services-door-installation": {
     serviceType: "Door Installation",
     name: "Door Installation",
-    seoTitle:
-      "Door Installation in Charlotte, NC | Entry, Patio & Storm Doors | Glass & Door Pro",
+    seoTitle: "Door Installation in Charlotte, NC | Glass & Door Pro",
     seoDescription:
-      "Residential door installation for entry doors, patio doors, storm doors, and exterior doors across Charlotte, Monroe, Indian Trail, Matthews, and surrounding areas. Call (704) 771-6111.",
+      "Need a new entry, patio, or storm door in Charlotte, NC? Doug measures the opening and installs your door for a secure fit and smooth operation.",
     description:
       "Residential door installation services including entry doors, patio doors, storm doors, French doors, and exterior doors throughout Charlotte, Monroe, and the greater Charlotte metro area.",
     offerCatalogName: "Door Installation Services",
@@ -202,10 +177,9 @@ const servicePageNames: Record<
   "services-window-repair": {
     serviceType: "Window Repair",
     name: "Window Repair",
-    seoTitle:
-      "Window Repair in Charlotte, NC | Foggy Glass, Broken Seals & More | Glass & Door Pro",
+    seoTitle: "Window Repair in Charlotte, NC | Glass & Door Pro",
     seoDescription:
-      "Window repair for broken seals, foggy panes, failed IGUs, broken hardware, and cracked glass. Serving Charlotte, Monroe, Indian Trail, Matthews, and surrounding areas. Call (704) 771-6111.",
+      "Get window repair in Charlotte, NC for foggy panes, broken seals, cracked glass, and faulty hardware. Ask Doug if your window can be repaired.",
     description:
       "Residential window repair services including foggy glass replacement, broken seal repair, IGU replacement, hardware repair, and weatherstripping. Serving Charlotte, Monroe, and the greater Charlotte metro area.",
     offerCatalogName: "Window Repair Services",
@@ -222,9 +196,9 @@ const servicePageNames: Record<
   "services-commercial-storefront-glass-installation": {
     serviceType: "Commercial Storefront Glass Installation",
     name: "Commercial Storefront Glass Installation",
-    seoTitle: "Commercial Storefront Glass Installation in Charlotte, NC | Glass & Door Pro",
+    seoTitle: "Storefront Glass Installation in Charlotte, NC | Glass & Door Pro",
     seoDescription:
-      "Commercial storefront glass installation in Charlotte, NC. Aluminum framing, fixed glass panels, and entry doors for new builds, buildouts, and renovations.",
+      "Plan your storefront glass installation in Charlotte, NC. Get aluminum framing, fixed glass panels, and entry doors for a new build or renovation.",
     description:
       "Commercial storefront glass installation for new construction, tenant buildouts, and commercial renovations in Charlotte, NC. Aluminum framing systems, fixed glass panels, and commercial glass doors.",
     offerCatalogName: "Commercial Storefront Glass Installation Services",
@@ -241,10 +215,9 @@ const servicePageNames: Record<
   "services-commercial-storefront-glass-replacement-repair": {
     serviceType: "Commercial Storefront Glass Replacement & Repair",
     name: "Commercial Storefront Glass Replacement & Repair",
-    seoTitle:
-      "Commercial Storefront Glass Replacement & Repair in Charlotte, NC | Glass & Door Pro",
+    seoTitle: "Storefront Glass Repair in Charlotte, NC | Glass & Door Pro",
     seoDescription:
-      "Emergency storefront glass repair, board-up, and replacement for Charlotte businesses. Broken storefront glass secured and replaced fast. Owner-operated, same-day response. Call (704) 771-6111.",
+      "Broken storefront glass in Charlotte, NC? Call (704) 771-6111 for emergency board-up, glass repair, and replacement for your commercial property.",
     description:
       "Emergency storefront glass board-up, repair, and replacement for Charlotte businesses. Broken storefront glass secured and replaced fast by a local owner-operator.",
     offerCatalogName: "Commercial Storefront Glass Replacement & Repair Services",
@@ -280,9 +253,9 @@ const servicePageNames: Record<
   "services-commercial-door-replacement-repair": {
     serviceType: "Commercial Door Replacement & Repair",
     name: "Commercial Door Replacement & Repair",
-    seoTitle: "Commercial Door Replacement & Repair in Charlotte, NC | Glass & Door Pro",
+    seoTitle: "Commercial Door Repair in Charlotte, NC | Glass & Door Pro",
     seoDescription:
-      "Commercial door repair and replacement for Charlotte businesses. Broken glass panels, damaged hardware, misaligned frames, and worn closers fixed fast. Owner-operated. Call (704) 771-6111.",
+      "Get commercial door repair in Charlotte, NC for damaged glass, worn closers, and faulty hardware. Doug also replaces doors and repairs frames.",
     description:
       "Commercial door repair and replacement for Charlotte businesses. Broken glass panels, hardware failures, misaligned frames, and worn closers repaired fast by a local owner-operator.",
     offerCatalogName: "Commercial Door Replacement & Repair Services",
@@ -299,9 +272,9 @@ const servicePageNames: Record<
   "services-commercial-window-replacement": {
     serviceType: "Apartment & Multi-Family Window Replacement",
     name: "Apartment & Multi-Family Window Replacement",
-    seoTitle: "Apartment & Multi-Family Window Replacement in Charlotte, NC | Glass & Door Pro",
+    seoTitle: "Multi-Family Window Replacement in Charlotte, NC | Glass & Door Pro",
     seoDescription:
-      "Fast apartment and multi-family window replacement in Charlotte, NC. Wrong windows ordered? Unit damage? Doug mobilizes faster than larger companies — keeping your project on schedule. Call (704) 771-6111.",
+      "Get a quote for multi-family window replacement in Charlotte, NC. Doug helps apartment managers and builders replace damaged or incorrectly sized windows.",
     description:
       "Fast apartment and multi-family window replacement in Charlotte, NC. Wrong windows ordered, construction damage, pre-occupancy replacement, and warranty period issues resolved quickly by a local owner-operator.",
     offerCatalogName: "Apartment & Multi-Family Window Replacement Services",
@@ -412,8 +385,15 @@ export function getGlassServiceSeoOverride(slug: string) {
   };
 }
 
-export function getGlassServiceSocialMetadata(slug: string) {
-  return serviceSocialMetadata[slug] ?? null;
+export function getGlassPageSeo(slug: string) {
+  if (Object.hasOwn(GLASS_HUB_SEO, slug)) {
+    return GLASS_HUB_SEO[slug as keyof typeof GLASS_HUB_SEO];
+  }
+  return getGlassServiceSeoOverride(slug);
+}
+
+export function getGlassShareImage(slug: string, pageImage?: string | null) {
+  return slug === "services" ? SERVICES_HERO_IMAGE : pageImage;
 }
 
 export function isGlassServicePageSlug(slug: string) {

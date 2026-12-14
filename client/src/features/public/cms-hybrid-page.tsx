@@ -23,8 +23,9 @@ import {
   buildGlassBreadcrumbItems,
   buildGlassLocalBusinessLd,
   buildGlassServiceLdForCmsPage,
-  getGlassServiceSeoOverride,
-  getGlassServiceSocialMetadata,
+  getGlassPageSeo,
+  getGlassShareImage,
+  getGlassTwitterSite,
   getCmsPublicPath,
   isGlassLegalNoindexSlug,
   isGlassServicePageSlug,
@@ -111,8 +112,7 @@ function absoluteUrl(path: string, origin: string) {
 function CmsPageSeo({ page, globalSeo }: { page: CmsPage; globalSeo?: SeoSettings }) {
   useEffect(() => {
     const prevTitle = document.title;
-    const seoOverride = getGlassServiceSeoOverride(page.slug);
-    const socialOverride = getGlassServiceSocialMetadata(page.slug);
+    const seoOverride = getGlassPageSeo(page.slug);
     const effectiveTitle = correctGlassSearchTitle(
       page.slug,
       seoOverride?.title || page.seoTitle || page.title,
@@ -123,7 +123,7 @@ function CmsPageSeo({ page, globalSeo }: { page: CmsPage; globalSeo?: SeoSetting
         ? formatBrandLastTitle
         : formatBrandFirstTitle;
     const headTitle =
-      getGlassLocationSearchCopy(page.slug) || seoOverride?.unbrandedTitle
+      getGlassLocationSearchCopy(page.slug) || seoOverride?.title
         ? effectiveTitle || page.title
         : titleFormatter(effectiveTitle, titleSuffix, globalSeo?.siteName ?? "Glass & Door Pro");
     const effectiveDescription =
@@ -131,14 +131,13 @@ function CmsPageSeo({ page, globalSeo }: { page: CmsPage; globalSeo?: SeoSetting
       normalizeSeoDescription(page.seoDescription) ||
       normalizeSeoDescription(globalSeo?.defaultMetaDescription) ||
       "";
-    const socialTitle = socialOverride?.ogTitle || headTitle;
-    const socialDescription = socialOverride?.ogDescription || effectiveDescription;
+    const twitterSite = getGlassTwitterSite(page.slug);
     const origin =
       globalSeo?.siteUrl || (typeof window !== "undefined" ? window.location.origin : "");
     const effectiveOgImage = absoluteUrl(
       page.slug === "home"
         ? HOME_SOCIAL_IMAGE
-        : page.ogImageUrl || globalSeo?.defaultOgImageUrl || "",
+        : getGlassShareImage(page.slug, page.ogImageUrl) || globalSeo?.defaultOgImageUrl || "",
       origin,
     );
 
@@ -146,17 +145,17 @@ function CmsPageSeo({ page, globalSeo }: { page: CmsPage; globalSeo?: SeoSetting
 
     if (effectiveDescription) {
       setMeta("description", effectiveDescription);
-      setMeta("og:description", socialDescription, true);
+      setMeta("og:description", effectiveDescription, true);
+      setMeta("twitter:description", effectiveDescription);
     }
 
     if (effectiveTitle) {
-      setMeta("og:title", socialTitle, true);
-      setMeta("twitter:title", socialTitle);
+      setMeta("og:title", headTitle, true);
+      setMeta("twitter:title", headTitle);
     }
 
-    if (socialDescription) setMeta("twitter:description", socialDescription);
-    if (socialOverride?.twitterCard) setMeta("twitter:card", socialOverride.twitterCard);
-    if (socialOverride?.twitterSite) setMeta("twitter:site", socialOverride.twitterSite);
+    setMeta("twitter:card", "summary_large_image");
+    if (twitterSite) setMeta("twitter:site", twitterSite);
 
     if (effectiveOgImage) {
       setMeta("og:image", effectiveOgImage, true);
@@ -170,6 +169,7 @@ function CmsPageSeo({ page, globalSeo }: { page: CmsPage; globalSeo?: SeoSetting
     const canonical = new URL(page.canonicalUrl || `${origin.replace(/\/+$/, "")}${publicPath}`)
       .href;
     setLink("canonical", canonical);
+    setMeta("og:url", canonical, true);
 
     if (page.noindex) {
       setMeta("robots", isGlassLegalNoindexSlug(page.slug) ? "noindex,follow" : "noindex,nofollow");

@@ -55,7 +55,7 @@ describe("glass SEO helpers", () => {
   it("provides stronger service SEO defaults", () => {
     expect(getGlassServiceSeoOverride("services-window-installation")).toMatchObject({
       title:
-        "Window Installation in Charlotte & Monroe, NC | Replacement Windows | Glass & Door Pro",
+        "Window Installation & Replacement in Charlotte, NC | Glass & Door Pro",
     });
   });
 
@@ -63,7 +63,7 @@ describe("glass SEO helpers", () => {
     expect(
       getGlassServiceSeoOverride("services-commercial-storefront-glass-installation"),
     ).toMatchObject({
-      title: "Commercial Storefront Glass Installation in Charlotte, NC | Glass & Door Pro",
+      title: "Storefront Glass Installation in Charlotte, NC | Glass & Door Pro",
       description: expect.stringContaining("Charlotte, NC"),
     });
   });

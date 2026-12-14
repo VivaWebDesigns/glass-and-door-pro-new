@@ -12,12 +12,12 @@ describe("scoped search listing cleanup", () => {
     },
   );
 
-  it("preserves the existing descriptions byte for byte", () => {
+  it("uses local repair and installation copy while preserving the frameless listing", () => {
     expect(getGlassServiceSeoOverride("services-window-repair")?.description).toBe(
-      "Window repair for broken seals, foggy panes, failed IGUs, broken hardware, and cracked glass. Serving Charlotte, Monroe, Indian Trail, Matthews, and surrounding areas. Call (704) 771-6111.",
+      "Get window repair in Charlotte, NC for foggy panes, broken seals, cracked glass, and faulty hardware. Ask Doug if your window can be repaired.",
     );
     expect(getGlassServiceSeoOverride("services-door-installation")?.description).toBe(
-      "Residential door installation for entry doors, patio doors, storm doors, and exterior doors across Charlotte, Monroe, Indian Trail, Matthews, and surrounding areas. Call (704) 771-6111.",
+      "Need a new entry, patio, or storm door in Charlotte, NC? Doug measures the opening and installs your door for a secure fit and smooth operation.",
     );
     expect(getGlassServiceSeoOverride("services-frameless-showers")).toEqual({
       title: "Frameless Glass Shower Door Installation Charlotte NC",

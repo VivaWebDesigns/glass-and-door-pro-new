@@ -34,8 +34,10 @@ import {
   buildGlassServiceLdForCmsPage,
   getCmsPublicPath,
   getCmsSlugForPublicPath,
-  getGlassServiceSeoOverride,
-  getGlassServiceSocialMetadata,
+  GLASS_HUB_SEO,
+  getGlassPageSeo,
+  getGlassShareImage,
+  getGlassTwitterSite,
   isGlassLegalNoindexSlug,
   isGlassServicePageSlug,
 } from "@shared/glass-seo";
@@ -58,8 +60,6 @@ interface PublicHtmlSnapshot {
   title: string;
   description: string;
   canonicalUrl: string;
-  ogTitle?: string | null;
-  ogDescription?: string | null;
   ogImageUrl?: string | null;
   twitterSite?: string | null;
   robots?: string | null;
@@ -91,28 +91,25 @@ const FALLBACK_STATIC_PAGES: Record<
   },
   "/gallery": {
     title: "Gallery",
-    description:
-      "Browse recent frameless shower, glass, window, and door installation projects from Glass & Door Pro in the Charlotte area.",
+    description: GLASS_HUB_SEO.gallery.description,
     body: `Browse recent Glass & Door Pro project photos, including frameless shower installations across ${GLASS_PRIMARY_SERVICE_AREA_NAMES}, and nearby communities.`,
   },
   "/reviews": {
     title: "Customer Reviews",
     heading: "What Charlotte Customers Say About Glass & Door Pro",
-    description:
-      "Read customer reviews for Glass & Door Pro glass, shower, window, door, and commercial glass work in the Charlotte area.",
+    description: GLASS_HUB_SEO.reviews.description,
     body: `Read Glass & Door Pro customer reviews from homeowners and businesses across ${GLASS_PRIMARY_SERVICE_AREA_NAMES}, and nearby communities.`,
   },
   "/services": {
     title: "Glass and Door Services",
     heading: `${SERVICES_HUB_HERO.locationHeading} ${SERVICES_HUB_HERO.heading}`,
-    description: `Explore frameless showers, window installation, door installation, window repair, and commercial glass services from Glass & Door Pro in ${GLASS_PRIMARY_SERVICE_AREA_NAMES}, and nearby areas.`,
+    description: GLASS_HUB_SEO.services.description,
     body: SERVICES_HUB_HERO.subheading,
   },
   "/service-areas": {
     title: "Service Areas",
     heading: "Glass and Door Services Across Greater Charlotte",
-    description:
-      "Explore Glass & Door Pro service areas across Charlotte, Union County, and nearby South Carolina for showers, windows, doors, repairs, and commercial glass.",
+    description: GLASS_HUB_SEO["service-areas"].description,
     body: "Explore Glass & Door Pro service areas across the greater Charlotte metro, Union County, and nearby South Carolina communities.",
   },
   "/privacy-policy": {
@@ -1237,8 +1234,7 @@ function buildCmsSnapshot(
     ...visiblePage,
     seoDescription: normalizeSeoDescription(visiblePage.seoDescription),
   };
-  const seoOverride = getGlassServiceSeoOverride(visiblePage.slug);
-  const socialOverride = getGlassServiceSocialMetadata(visiblePage.slug);
+  const seoOverride = getGlassPageSeo(visiblePage.slug);
   const title =
     correctGlassSearchTitle(
       visiblePage.slug,
@@ -1266,7 +1262,7 @@ function buildCmsSnapshot(
 
   return {
     title:
-      getGlassLocationSearchCopy(normalizedVisiblePage.slug) || seoOverride?.unbrandedTitle
+      getGlassLocationSearchCopy(normalizedVisiblePage.slug) || seoOverride?.title
         ? title
         : buildHeadTitle(title, seo, {
             brandLast:
@@ -1274,16 +1270,15 @@ function buildCmsSnapshot(
           }),
     description,
     canonicalUrl,
-    ogTitle: socialOverride?.ogTitle || null,
-    ogDescription: socialOverride?.ogDescription || null,
     ogImageUrl:
       absoluteUrl(
         normalizedVisiblePage.slug === "home"
           ? HOME_SOCIAL_IMAGE
-          : normalizedVisiblePage.ogImageUrl || seo?.defaultOgImageUrl,
+          : getGlassShareImage(visiblePage.slug, normalizedVisiblePage.ogImageUrl) ||
+            seo?.defaultOgImageUrl,
         siteUrl,
       ) || null,
-    twitterSite: socialOverride?.twitterSite || null,
+    twitterSite: getGlassTwitterSite(visiblePage.slug),
     robots: normalizedVisiblePage.noindex
       ? isGlassLegalNoindexSlug(normalizedVisiblePage.slug)
         ? "noindex,follow"
@@ -1358,11 +1353,17 @@ function buildFallbackSnapshot(
       : []),
   ].filter(Boolean) as Array<Record<string, unknown>>;
 
+  const slug = getCmsSlugForPublicPath(pathname) ?? "";
+  const metadata = getGlassPageSeo(slug);
   return {
-    title: buildHeadTitle(fallback.title, seo, { brandLast: pathname === "/" }),
+    title: metadata?.title ?? buildHeadTitle(fallback.title, seo, { brandLast: pathname === "/" }),
     description: fallback.description,
     canonicalUrl: `${siteUrl}${pathname}`,
-    ogImageUrl: absoluteUrl(seo?.defaultOgImageUrl, siteUrl) || null,
+    ogImageUrl:
+      absoluteUrl(
+        getGlassShareImage(slug, galleryPage?.ogImageUrl) || seo?.defaultOgImageUrl,
+        siteUrl,
+      ) || null,
     robots: fallback.noindex ? "noindex,follow" : null,
     bodyHtml,
     jsonLd: fallbackJsonLd,
@@ -1493,15 +1494,15 @@ export function injectPublicHtmlSnapshot(
     fontHead,
     getStaticHeroPreload(snapshot.cmsPage, snapshot.heroImageUrl),
     `<meta name="description" content="${escapeHtml(snapshot.description)}" />`,
-    `<meta property="og:title" content="${escapeHtml(snapshot.ogTitle || snapshot.title)}" />`,
-    `<meta property="og:description" content="${escapeHtml(snapshot.ogDescription || snapshot.description)}" />`,
+    `<meta property="og:title" content="${escapeHtml(snapshot.title)}" />`,
+    `<meta property="og:description" content="${escapeHtml(snapshot.description)}" />`,
     `<meta property="og:url" content="${escapeHtml(snapshot.canonicalUrl)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     snapshot.twitterSite
       ? `<meta name="twitter:site" content="${escapeHtml(snapshot.twitterSite)}" />`
       : "",
-    `<meta name="twitter:title" content="${escapeHtml(snapshot.ogTitle || snapshot.title)}" />`,
-    `<meta name="twitter:description" content="${escapeHtml(snapshot.ogDescription || snapshot.description)}" />`,
+    `<meta name="twitter:title" content="${escapeHtml(snapshot.title)}" />`,
+    `<meta name="twitter:description" content="${escapeHtml(snapshot.description)}" />`,
     `<link rel="canonical" href="${escapeHtml(snapshot.canonicalUrl)}" />`,
     snapshot.robots ? `<meta name="robots" content="${escapeHtml(snapshot.robots)}" />` : "",
     snapshot.ogImageUrl

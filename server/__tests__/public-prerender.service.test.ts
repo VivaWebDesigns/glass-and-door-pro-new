@@ -336,7 +336,7 @@ describe("public-prerender.service", () => {
     expect(snapshot?.description).toContain("Call (704) 771-6111");
   });
 
-  it("corrects the hub title without rewriting its description", async () => {
+  it("uses shared hub metadata instead of legacy CMS copy", async () => {
     mockGetSeo.mockResolvedValue(seoSettings);
     mockGetPageBySlug.mockResolvedValue({
       ...cmsPage,
@@ -346,9 +346,9 @@ describe("public-prerender.service", () => {
     });
     const { getPublicHtmlSnapshot } = await import("../services/public-prerender.service");
     const snapshot = await getPublicHtmlSnapshot("/services");
-    expect(snapshot?.title).toBe("Glass & Door Pro | Glass and Door Services in Charlotte, NC");
+    expect(snapshot?.title).toBe("Glass, Window & Door Services in Charlotte, NC | Glass & Door Pro");
     expect(snapshot?.description).toBe(
-      "Original description with Charlotte, Monroe and one phone: (704) 771-6111.",
+      "Explore frameless showers, window installation and repair, entry doors, and commercial glass services in Charlotte, NC. Get a free quote from Doug.",
     );
   });
 
@@ -812,7 +812,7 @@ describe("public-prerender.service", () => {
 
     const snapshot = await getPublicHtmlSnapshot("/services");
 
-    expect(snapshot?.title).toContain("Glass and Door Services");
+    expect(snapshot?.title).toContain("Glass, Window & Door Services");
     expect(snapshot?.canonicalUrl).toBe("https://glassanddoorpro.com/services");
     expect(snapshot?.bodyHtml).toContain("frameless shower doors");
     expect(snapshot?.bodyHtml).toContain(
