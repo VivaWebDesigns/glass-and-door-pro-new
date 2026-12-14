@@ -15,6 +15,10 @@ export const GLASS_PRIMARY_SERVICE_AREAS = [
   { label: "Indian Land", href: "/service-areas/indian-land" },
 ] as const;
 
+export function serviceAreaNavigationHref(href: string) {
+  return href === "/service-areas/charlotte" ? "/services" : href;
+}
+
 export const GLASS_PRIMARY_SERVICE_AREA_NAMES = GLASS_PRIMARY_SERVICE_AREAS.map(
   ({ label }) => label,
 ).join(", ");
@@ -43,7 +47,7 @@ const serviceAreaDescriptions = {
 };
 
 export const GLASS_SERVICE_AREA_HUB_CARDS = GLASS_PRIMARY_SERVICE_AREAS.map(
-  ({ label, href }) => [label, href, serviceAreaDescriptions[label]] as const,
+  ({ label, href }) => [label, serviceAreaNavigationHref(href), serviceAreaDescriptions[label]] as const,
 );
 
 export function summarizeServiceArea(value: string) {

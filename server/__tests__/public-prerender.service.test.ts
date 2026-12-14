@@ -836,7 +836,7 @@ describe("public-prerender.service", () => {
       "Explore Glass & Door Pro service areas across Charlotte, Union County, and nearby South Carolina for showers, windows, doors, repairs, and commercial glass.",
     );
     expect(snapshot?.canonicalUrl).toBe("https://glassanddoorpro.com/service-areas");
-    expect(snapshot?.bodyHtml).toContain('<a href="/service-areas/charlotte">Charlotte</a>');
+    expect(snapshot?.bodyHtml).toContain('<a href="/services">Charlotte</a>');
     expect(snapshot?.bodyHtml).toContain('<a href="/service-areas/fort-mill">Fort Mill</a>');
     expect(snapshot?.bodyHtml).toContain(
       '<a href="/services/frameless-showers">Frameless Showers</a>',
@@ -880,7 +880,7 @@ describe("public-prerender.service", () => {
       "@type": "ListItem",
       position: 1,
       name: "Charlotte",
-      url: "https://glassanddoorpro.com/service-areas/charlotte",
+      url: "https://glassanddoorpro.com/services",
     });
     expect(itemListSchema?.itemListElement?.[10]).toEqual({
       "@type": "ListItem",

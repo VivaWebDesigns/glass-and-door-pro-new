@@ -48,6 +48,11 @@ export function registerApiRoutes(app: Express) {
     res.json(settings ?? {});
   });
 
+  app.get(["/service-areas/charlotte", "/areas-served/charlotte-nc"], (req, res) => {
+    const { search } = new URL(req.originalUrl, "http://localhost");
+    res.redirect(301, `/services/frameless-showers${search}`);
+  });
+
   app.get("/robots.txt", async (_req, res) => {
     try {
       const seoSettings = await storage.seoSettings.get();
@@ -98,6 +103,7 @@ export function registerApiRoutes(app: Express) {
         )
           continue;
         const publicPath = getCmsPublicPath(page.slug);
+        if (publicPath === "/service-areas/charlotte") continue;
         const priority = publicPath.startsWith("/services/")
           ? "0.8"
           : publicPath.startsWith("/service-areas/")

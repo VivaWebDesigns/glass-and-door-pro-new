@@ -23,8 +23,9 @@ describe("Footer", () => {
     globalThis.React = React;
     const html = renderToStaticMarkup(<Footer />);
     const doc = new DOMParser().parseFromString(html, "text/html");
+    expect(doc.querySelector('[data-testid="link-footer-service-area-charlotte"]')?.getAttribute("href")).toBe("/services");
     expect(
-      Array.from(doc.querySelectorAll('a[href^="/service-areas/"]')).map(
+      Array.from(doc.querySelectorAll('[data-testid^="link-footer-service-area-"]')).map(
         (link) => link.textContent,
       ),
     ).toEqual([

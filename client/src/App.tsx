@@ -156,12 +156,9 @@ function Router() {
           )}
         />
         <Route path="/service-areas" component={ServiceAreasPage} />
-        <Route
-          path="/service-areas/charlotte"
-          component={() => (
-            <CmsHybridPage slug="areas-served-charlotte-nc" fallback={<NotFound />} />
-          )}
-        />
+        <Route path="/service-areas/charlotte">
+          <Redirect to="/services/frameless-showers" replace />
+        </Route>
         <Route
           path="/service-areas/monroe"
           component={() => <CmsHybridPage slug="areas-served-monroe-nc" fallback={<NotFound />} />}
@@ -214,7 +211,7 @@ function Router() {
           <Redirect to="/service-areas/monroe" replace />
         </Route>
         <Route path="/areas-served/charlotte-nc">
-          <Redirect to="/service-areas/charlotte" replace />
+          <Redirect to="/services/frameless-showers" replace />
         </Route>
         <Route path="/preview/cms/:id" component={CmsPreviewPage} />
         <Route

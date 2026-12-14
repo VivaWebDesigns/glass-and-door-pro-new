@@ -6,7 +6,7 @@ import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { useBranding } from "@/components/shared/branding-provider";
 import { publicBrandLogo } from "@/lib/branding";
 import type { CmsMenu, MenuItem, PublicMenuLocation } from "@shared/schema";
-import { GLASS_PRIMARY_SERVICE_AREAS } from "@shared/glass-service-areas";
+import { GLASS_PRIMARY_SERVICE_AREAS, serviceAreaNavigationHref } from "@shared/glass-service-areas";
 import { MobileCtaBar, showsMobileCtaBar } from "./mobile-cta-bar";
 
 const defaultPlatformLinks = [
@@ -59,7 +59,7 @@ const defaultPlatformLinks = [
 const defaultServiceAreaLinks = [
   { href: "/service-areas", label: "All Service Areas", testId: "link-footer-service-areas" },
   ...GLASS_PRIMARY_SERVICE_AREAS.map(({ href, label }) => ({
-    href,
+    href: serviceAreaNavigationHref(href),
     label,
     testId: `link-footer-service-area-${href.split("/").at(-1)}`,
   })),
@@ -98,7 +98,7 @@ function normalizeFooterMenuUrl(item: Pick<MenuItem, "label" | "url">) {
   if (/reviews?/i.test(item.label) && item.url === "/#reviews") {
     return "/reviews";
   }
-  return item.url;
+  return serviceAreaNavigationHref(item.url);
 }
 
 function flattenFooterItems(items: MenuItem[], depth = 0): { item: MenuItem; depth: number }[] {
@@ -284,7 +284,11 @@ export function Footer() {
     const links = menuItemsToLinks(
       publicMenus?.footer_resources?.items as MenuItem[] | undefined,
       "link-footer-service-areas",
-    ).filter((link) => link.href.startsWith("/service-areas/"));
+    ).filter(
+      (link) =>
+        link.href.startsWith("/service-areas/") ||
+        (link.href === "/services" && link.label === "Charlotte"),
+    );
     return links.length > 0
       ? ensureServiceAreasHubLink(uniqueFooterLinks(links))
       : defaultServiceAreaLinks;

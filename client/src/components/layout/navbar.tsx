@@ -1,3 +1,4 @@
+import { serviceAreaNavigationHref } from "@shared/glass-service-areas";
 import { useMemo } from "react";
 import { Link, useLocation } from "wouter";
 import { ChevronDown, Phone } from "lucide-react";
@@ -87,7 +88,7 @@ function normalizePublicMenuUrl(item: Pick<MenuItem, "label" | "url">) {
   if (/reviews?/i.test(item.label) && item.url === "/#reviews") {
     return "/reviews";
   }
-  return item.url;
+  return serviceAreaNavigationHref(item.url);
 }
 
 function normalizePublicMenuItems(items: MenuItem[]): MenuItem[] {

@@ -11,7 +11,6 @@ import { getPublicBranding, getPublicMenuMap } from "./services/public-bootstrap
 const LEGACY_PUBLIC_REDIRECTS: Record<string, string> = {
   "/about": "/#about",
   "/contact": "/#contact",
-  "/areas-served/charlotte-nc": "/service-areas/charlotte",
   "/areas-served/monroe-nc": "/service-areas/monroe",
   "/areas-served/indian-trail-nc": "/service-areas/indian-trail",
   "/areas-served/stallings-nc": "/service-areas/stallings",

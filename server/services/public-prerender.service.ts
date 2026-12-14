@@ -40,6 +40,7 @@ import {
 } from "@shared/glass-seo";
 import {
   GLASS_PRIMARY_SERVICE_AREAS,
+  serviceAreaNavigationHref,
   GLASS_PRIMARY_SERVICE_AREA_NAMES,
   GLASS_SERVICE_AREAS_HERO_IMAGE,
   GLASS_SERVICE_AREA_HUB,
@@ -186,7 +187,10 @@ const COMMERCIAL_SERVICE_LINKS: PrerenderLink[] = [
   },
 ];
 
-const SERVICE_AREA_LINKS: PrerenderLink[] = [...GLASS_PRIMARY_SERVICE_AREAS];
+const SERVICE_AREA_LINKS: PrerenderLink[] = GLASS_PRIMARY_SERVICE_AREAS.map(({ label, href }) => ({
+  label,
+  href: serviceAreaNavigationHref(href),
+}));
 
 const LEGAL_LINKS: PrerenderLink[] = [
   { href: "/privacy-policy", label: "Privacy Policy" },
