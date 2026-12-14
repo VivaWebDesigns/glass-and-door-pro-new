@@ -462,7 +462,8 @@ describe("public-prerender.service", () => {
     expect(mockGetPageBySlug).toHaveBeenCalledWith("services-frameless-showers");
     expect(snapshot?.title).toBe("Frameless Glass Shower Door Installation Charlotte NC");
     expect(snapshot?.jsonLd?.map((schema) => schema["@type"])).toEqual([
-      "HomeAndConstructionBusiness",
+      "WebSite",
+      "Organization",
       "Service",
       "BreadcrumbList",
       "FAQPage",
@@ -481,8 +482,7 @@ describe("public-prerender.service", () => {
     expect(html).toContain(
       'property="og:image" content="https://glassanddoorpro.com/images/glass-door-pro/modern-frameless-shower-hero-1920x1080.webp"',
     );
-    expect(html).toContain('"priceRange":"$$"');
-    expect(html).not.toContain('"priceRange":"$"');
+    expect(html).not.toContain('"priceRange"');
     expect(html).toContain('id="__CMS_PRERENDER_PAGE__" type="application/json"');
     expect(html).toContain('"slug":"services-frameless-showers"');
     expect(snapshot?.bodyHtml).toContain(
@@ -611,7 +611,11 @@ describe("public-prerender.service", () => {
     expect(snapshot?.jsonLd?.map((schema) => schema["@type"])).toEqual([
       "WebSite",
       "HomeAndConstructionBusiness",
+      "Service",
     ]);
+    expect(snapshot?.jsonLd?.find((schema) => schema["@type"] === "HomeAndConstructionBusiness")).toMatchObject({
+      priceRange: "$$",
+    });
     expect(snapshot?.jsonLd?.find((schema) => schema["@type"] === "WebSite")).toMatchObject({
       name: "Glass & Door Pro",
       alternateName: ["Glass and Door Pro", "glassanddoorpro.com"],

@@ -29,7 +29,7 @@ import {
 } from "@shared/glass-search-snippets";
 import {
   buildGlassBreadcrumbItems,
-  buildGlassLocalBusinessLd,
+  buildGlassSiteLd,
   buildGlassServiceLdForCmsPage,
   getCmsPublicPath,
   getCmsSlugForPublicPath,
@@ -1088,16 +1088,6 @@ function normalizeHeadMarkup(value?: string | null) {
   );
 }
 
-function buildWebsiteSchema(seo: SeoSettings | null, siteUrl: string) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: seo?.siteName || "Glass & Door Pro",
-    alternateName: ["Glass and Door Pro", "glassanddoorpro.com"],
-    url: `${siteUrl.replace(/\/$/, "")}/`,
-  };
-}
-
 function buildServiceAreasHubItemListSchema(siteUrl: string) {
   return {
     "@context": "https://schema.org",
@@ -1289,8 +1279,7 @@ function buildCmsSnapshot(
     bodyHtml,
     cmsPage: normalizedVisiblePage,
     jsonLd: [
-      normalizedVisiblePage.slug === "home" ? buildWebsiteSchema(seo, siteUrl) : null,
-      buildGlassLocalBusinessLd(siteUrl),
+      ...buildGlassSiteLd(normalizedVisiblePage.slug === "home", siteUrl),
       buildGlassServiceLdForCmsPage(normalizedVisiblePage, siteUrl),
       breadcrumbs,
       buildFaqPageSchema(faqItems),
@@ -1336,8 +1325,10 @@ function buildFallbackSnapshot(
     );
   }
   const fallbackJsonLd = [
-    buildGlassLocalBusinessLd(siteUrl),
-    buildWebsiteSchema(seo, siteUrl),
+    ...buildGlassSiteLd(pathname === "/", siteUrl),
+    pathname === "/services"
+      ? buildGlassServiceLdForCmsPage({ slug: "services", seoDescription: fallback.description }, siteUrl)
+      : null,
     pathname !== "/" && pathname !== "/service-areas"
       ? buildBreadcrumbSchema([
           { name: "Home", url: absoluteUrl("/", siteUrl) },
@@ -1487,10 +1478,15 @@ export function injectPublicHtmlSnapshot(
     .replace(/\s*<meta name="robots"[^>]*>\s*/i, "\n")
     .replace(/\s*<link rel="canonical"[^>]*>\s*/i, "\n");
 
+  const schemas = snapshot?.jsonLd ?? (bootstrap ? buildGlassSiteLd(false) : []);
+  const schemaScripts = schemas.map(
+    (schema) => `<script type="application/ld+json">${serializeJsonForHtml(schema)}</script>`,
+  );
+
   if (!snapshot) {
     return normalizedTemplate
       .replace("<!--APP_DYNAMIC_HEAD-->", () =>
-        [fontHead, customHeadHtml].filter(Boolean).join("\n"),
+        [fontHead, customHeadHtml, ...schemaScripts].filter(Boolean).join("\n"),
       )
       .replace("<!--APP_PRERENDER_CONTENT-->", () => bootstrapScript);
   }
@@ -1526,9 +1522,7 @@ export function injectPublicHtmlSnapshot(
       ? `<meta name="twitter:image" content="${escapeHtml(snapshot.ogImageUrl)}" />`
       : "",
     customHeadHtml || "",
-    ...(snapshot.jsonLd ?? []).map(
-      (schema) => `<script type="application/ld+json">${serializeJsonForHtml(schema)}</script>`,
-    ),
+    ...schemaScripts,
   ].filter(Boolean);
 
   const prerenderPayload = snapshot.cmsPage

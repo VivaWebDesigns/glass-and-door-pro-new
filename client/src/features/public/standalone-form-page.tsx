@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/shared/json-ld";
+import { buildGlassSiteLd } from "@shared/glass-seo";
 import { useBranding } from "@/components/shared/branding-provider";
 import { PublicFormRenderer } from "@/components/forms/public-form-renderer";
 import { useParams } from "wouter";
@@ -12,6 +14,7 @@ export default function StandaloneFormPage() {
 
   return (
     <main className="min-h-screen bg-white px-4 py-10">
+      <JsonLd schemas={buildGlassSiteLd(false)} />
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
         <div className="flex justify-center">
           {frontendLogoUrl ? (

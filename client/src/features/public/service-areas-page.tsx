@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/shared/json-ld";
+import { buildGlassSiteLd } from "@shared/glass-seo";
 import { Link } from "wouter";
 import { ArrowRight, MapPin } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
@@ -17,6 +19,7 @@ export default function ServiceAreasPage() {
     useMobileHeroViewport() && mobileHeroImage ? mobileHeroImage : GLASS_SERVICE_AREAS_HERO_IMAGE;
   return (
     <div className="public-page-shell min-h-screen flex flex-col">
+      <JsonLd schemas={buildGlassSiteLd(false)} />
       <Navbar />
       <main className="flex-1">
         <section

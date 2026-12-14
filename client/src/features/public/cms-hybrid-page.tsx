@@ -14,13 +14,12 @@ import { JsonLd } from "@/components/shared/json-ld";
 import {
   buildBreadcrumbLd,
   buildFaqPageLd,
-  buildWebSiteLd,
   extractFaqItems,
 } from "@/lib/structured-data";
 import { formatBrandFirstTitle, formatBrandLastTitle } from "@shared/seo-title";
 import {
   buildGlassBreadcrumbItems,
-  buildGlassLocalBusinessLd,
+  buildGlassSiteLd,
   buildGlassServiceLdForCmsPage,
   HOME_LINK_PREVIEW,
   getGlassPageSeo,
@@ -212,8 +211,7 @@ function CmsPageSeo({ page, globalSeo }: { page: CmsPage; globalSeo?: SeoSetting
   return (
     <JsonLd
       schemas={[
-        isHome && globalSeo ? buildWebSiteLd(globalSeo) : null,
-        buildGlassLocalBusinessLd(origin),
+        ...buildGlassSiteLd(isHome, origin),
         buildGlassServiceLdForCmsPage(page, origin),
         breadcrumbs,
         buildFaqPageLd(faqItems),

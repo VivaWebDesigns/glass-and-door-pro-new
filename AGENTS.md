@@ -59,9 +59,9 @@ This repo is worked on from two computers with both Claude and Codex, so local `
 
 ## Public page schema (JSON-LD)
 
-Use this as the target for future schema work. As of December 14, 2026, the shared renderers still output the full business record on interior pages. This note does not change that behavior.
+The shared renderers use this page plan. The Google Business Profile website button was verified on December 14, 2026 to point to the homepage with campaign tracking parameters.
 
-Caleb Ulku recommends `Organization` and `WebSite` on every public page. Reserve full `LocalBusiness` markup for the Google Business Profile (GBP) landing page. Miles Hayat also recommends keeping business-wide location and reputation details there. Confirm which URL the GBP website button points to before changing placement. The plan below assumes it points to the homepage.
+Caleb Ulku recommends `Organization` and `WebSite` on every public page. Reserve full `LocalBusiness` markup for the Google Business Profile (GBP) landing page. Miles Hayat also recommends keeping business-wide location and reputation details there. Recheck the GBP website button before changing placement.
 
 ### Glass & Door Pro page plan
 
@@ -69,7 +69,7 @@ In addition to the site-wide types, use the following markup where the page cont
 
 | Page | Additional schema |
 | --- | --- |
-| Homepage (assumed GBP landing page) | Full `HomeAndConstructionBusiness` (a `LocalBusiness` subtype) and `Service` for the primary offering |
+| Homepage (GBP landing page) | Full `HomeAndConstructionBusiness` (a `LocalBusiness` subtype) and `Service` for the primary offering |
 | Services hub | `Service` with the nine-service `OfferCatalog`, plus `BreadcrumbList` |
 | Individual service and city pages | Page-specific `Service`, `BreadcrumbList`, and `FAQPage` when the questions and answers are visible |
 | Service areas hub | `ItemList` and `BreadcrumbList` |

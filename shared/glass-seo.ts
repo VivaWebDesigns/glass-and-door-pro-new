@@ -464,7 +464,48 @@ const businessImages = [
   "commercial-glass/commercial-storefront-glass-installation.webp",
 ];
 
-// The same business record on every page; a city page's city goes on its Service instead.
+// The GBP website link points to the homepage. Its full business record is also
+// the Organization, with the same identity used by every publisher and provider.
+export function buildGlassSiteLd(isHome: boolean, siteUrl = GLASS_SITE_URL): JsonLdObject[] {
+  const website = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${GLASS_SITE_URL}/#website`,
+    name: "Glass & Door Pro",
+    alternateName: ["Glass and Door Pro", "glassanddoorpro.com"],
+    url: `${GLASS_SITE_URL}/`,
+    publisher: { "@id": GLASS_BUSINESS_ID },
+  };
+
+  if (isHome) {
+    return [
+      website,
+      buildGlassLocalBusinessLd(siteUrl),
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "@id": `${GLASS_SITE_URL}/#service`,
+        name: "Glass, Window & Door Installation and Repair",
+        serviceType: "Residential and commercial glass, window and door services",
+        url: `${GLASS_SITE_URL}/`,
+        provider: { "@id": GLASS_BUSINESS_ID },
+      },
+    ];
+  }
+
+  return [
+    website,
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "@id": GLASS_BUSINESS_ID,
+      name: "Glass & Door Pro",
+      url: `${GLASS_SITE_URL}/`,
+      logo: absoluteGlassUrl(GLASS_LOGO, siteUrl),
+    },
+  ];
+}
+
 export function buildGlassLocalBusinessLd(siteUrl = GLASS_SITE_URL): JsonLdObject {
   return {
     "@context": "https://schema.org",
@@ -549,6 +590,7 @@ export function buildGlassServiceLdForCmsPage(
     return {
       "@context": "https://schema.org",
       "@type": "Service",
+      "@id": `${absoluteGlassUrl(getCmsPublicPath(page.slug), siteUrl)}#service`,
       name: locationCopy?.title,
       description: locationCopy?.description,
       provider: { "@id": GLASS_BUSINESS_ID },
@@ -564,6 +606,7 @@ export function buildGlassServiceLdForCmsPage(
           "@type": "Offer",
           itemOffered: {
             "@type": "Service",
+            "@id": `${absoluteGlassUrl(path, siteUrl)}#service`,
             name,
             url: absoluteGlassUrl(path, siteUrl),
           },
@@ -588,6 +631,7 @@ export function buildGlassServiceLdForCmsPage(
           "@type": "Offer",
           itemOffered: {
             "@type": "Service",
+            "@id": `${absoluteGlassUrl(path, siteUrl)}#service`,
             name,
             url: absoluteGlassUrl(path, siteUrl),
           },
