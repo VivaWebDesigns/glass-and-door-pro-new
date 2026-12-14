@@ -1,4 +1,3 @@
-import { HOME_SOCIAL_IMAGE } from "@shared/glass-hero-images";
 import { getRemoteFontStylesheet } from "@shared/branding-fonts";
 import { resolveCmsAssetUrl } from "@shared/cms-asset-url";
 import { getGlassLocationSearchCopy } from "@shared/glass-location-search";
@@ -35,6 +34,7 @@ import {
   getCmsPublicPath,
   getCmsSlugForPublicPath,
   GLASS_HUB_SEO,
+  HOME_LINK_PREVIEW,
   getGlassPageSeo,
   getGlassShareImage,
   getGlassTwitterSite,
@@ -60,6 +60,7 @@ interface PublicHtmlSnapshot {
   title: string;
   description: string;
   canonicalUrl: string;
+  preview?: typeof HOME_LINK_PREVIEW;
   ogImageUrl?: string | null;
   twitterSite?: string | null;
   robots?: string | null;
@@ -1270,10 +1271,11 @@ function buildCmsSnapshot(
           }),
     description,
     canonicalUrl,
+    preview: visiblePage.slug === "home" ? HOME_LINK_PREVIEW : undefined,
     ogImageUrl:
       absoluteUrl(
         normalizedVisiblePage.slug === "home"
-          ? HOME_SOCIAL_IMAGE
+          ? HOME_LINK_PREVIEW.image
           : getGlassShareImage(visiblePage.slug, normalizedVisiblePage.ogImageUrl) ||
             seo?.defaultOgImageUrl,
         siteUrl,
@@ -1359,9 +1361,12 @@ function buildFallbackSnapshot(
     title: metadata?.title ?? buildHeadTitle(fallback.title, seo, { brandLast: pathname === "/" }),
     description: fallback.description,
     canonicalUrl: `${siteUrl}${pathname}`,
+    preview: pathname === "/" ? HOME_LINK_PREVIEW : undefined,
     ogImageUrl:
       absoluteUrl(
-        getGlassShareImage(slug, galleryPage?.ogImageUrl) || seo?.defaultOgImageUrl,
+        pathname === "/"
+          ? HOME_LINK_PREVIEW.image
+          : getGlassShareImage(slug, galleryPage?.ogImageUrl) || seo?.defaultOgImageUrl,
         siteUrl,
       ) || null,
     robots: fallback.noindex ? "noindex,follow" : null,
@@ -1490,24 +1495,33 @@ export function injectPublicHtmlSnapshot(
       .replace("<!--APP_PRERENDER_CONTENT-->", () => bootstrapScript);
   }
 
+  const social = snapshot.preview ?? snapshot;
   const headParts = [
     fontHead,
     getStaticHeroPreload(snapshot.cmsPage, snapshot.heroImageUrl),
     `<meta name="description" content="${escapeHtml(snapshot.description)}" />`,
-    `<meta property="og:title" content="${escapeHtml(snapshot.title)}" />`,
-    `<meta property="og:description" content="${escapeHtml(snapshot.description)}" />`,
+    `<meta property="og:title" content="${escapeHtml(social.title)}" />`,
+    `<meta property="og:description" content="${escapeHtml(social.description)}" />`,
     `<meta property="og:url" content="${escapeHtml(snapshot.canonicalUrl)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     snapshot.twitterSite
       ? `<meta name="twitter:site" content="${escapeHtml(snapshot.twitterSite)}" />`
       : "",
-    `<meta name="twitter:title" content="${escapeHtml(snapshot.title)}" />`,
-    `<meta name="twitter:description" content="${escapeHtml(snapshot.description)}" />`,
+    `<meta name="twitter:title" content="${escapeHtml(social.title)}" />`,
+    `<meta name="twitter:description" content="${escapeHtml(social.description)}" />`,
     `<link rel="canonical" href="${escapeHtml(snapshot.canonicalUrl)}" />`,
     snapshot.robots ? `<meta name="robots" content="${escapeHtml(snapshot.robots)}" />` : "",
     snapshot.ogImageUrl
       ? `<meta property="og:image" content="${escapeHtml(snapshot.ogImageUrl)}" />`
       : "",
+    ...(snapshot.preview
+      ? [
+          `<meta property="og:image:width" content="${snapshot.preview.width}" />`,
+          `<meta property="og:image:height" content="${snapshot.preview.height}" />`,
+          `<meta property="og:image:alt" content="${escapeHtml(snapshot.preview.alt)}" />`,
+          `<meta name="twitter:image:alt" content="${escapeHtml(snapshot.preview.alt)}" />`,
+        ]
+      : []),
     snapshot.ogImageUrl
       ? `<meta name="twitter:image" content="${escapeHtml(snapshot.ogImageUrl)}" />`
       : "",

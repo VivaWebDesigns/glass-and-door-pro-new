@@ -628,7 +628,7 @@ describe("public-prerender.service", () => {
     expect(snapshot?.bodyHtml).not.toContain("hero</p>");
     expect(snapshot?.bodyHtml).toContain('<a href="#contact">Get a Free Quote</a>');
     expect(snapshot?.ogImageUrl).toBe(
-      "https://glassanddoorpro.com/images/glass-door-pro/home-exterior-share.jpg",
+      "https://glassanddoorpro.com/images/glass-door-pro/home-exterior-share-v2.jpg",
     );
     expect(snapshot?.bodyHtml).not.toContain("glass-home");
     expect(snapshot?.bodyHtml).not.toContain("internal-link");

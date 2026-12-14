@@ -1,4 +1,3 @@
-import { HOME_SOCIAL_IMAGE } from "@shared/glass-hero-images";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/layout/navbar";
@@ -23,6 +22,7 @@ import {
   buildGlassBreadcrumbItems,
   buildGlassLocalBusinessLd,
   buildGlassServiceLdForCmsPage,
+  HOME_LINK_PREVIEW,
   getGlassPageSeo,
   getGlassShareImage,
   getGlassTwitterSite,
@@ -131,13 +131,12 @@ function CmsPageSeo({ page, globalSeo }: { page: CmsPage; globalSeo?: SeoSetting
       normalizeSeoDescription(page.seoDescription) ||
       normalizeSeoDescription(globalSeo?.defaultMetaDescription) ||
       "";
+    const preview = page.slug === "home" ? HOME_LINK_PREVIEW : null;
     const twitterSite = getGlassTwitterSite(page.slug);
     const origin =
       globalSeo?.siteUrl || (typeof window !== "undefined" ? window.location.origin : "");
     const effectiveOgImage = absoluteUrl(
-      page.slug === "home"
-        ? HOME_SOCIAL_IMAGE
-        : getGlassShareImage(page.slug, page.ogImageUrl) || globalSeo?.defaultOgImageUrl || "",
+      preview?.image || getGlassShareImage(page.slug, page.ogImageUrl) || globalSeo?.defaultOgImageUrl || "",
       origin,
     );
 
@@ -145,13 +144,13 @@ function CmsPageSeo({ page, globalSeo }: { page: CmsPage; globalSeo?: SeoSetting
 
     if (effectiveDescription) {
       setMeta("description", effectiveDescription);
-      setMeta("og:description", effectiveDescription, true);
-      setMeta("twitter:description", effectiveDescription);
+      setMeta("og:description", preview?.description ?? effectiveDescription, true);
+      setMeta("twitter:description", preview?.description ?? effectiveDescription);
     }
 
     if (effectiveTitle) {
-      setMeta("og:title", headTitle, true);
-      setMeta("twitter:title", headTitle);
+      setMeta("og:title", preview?.title ?? headTitle, true);
+      setMeta("twitter:title", preview?.title ?? headTitle);
     }
 
     setMeta("twitter:card", "summary_large_image");
@@ -160,6 +159,12 @@ function CmsPageSeo({ page, globalSeo }: { page: CmsPage; globalSeo?: SeoSetting
     if (effectiveOgImage) {
       setMeta("og:image", effectiveOgImage, true);
       setMeta("twitter:image", effectiveOgImage);
+      if (preview) {
+        setMeta("og:image:width", preview.width, true);
+        setMeta("og:image:height", preview.height, true);
+        setMeta("og:image:alt", preview.alt, true);
+        setMeta("twitter:image:alt", preview.alt);
+      }
     } else {
       removeMeta("og:image", true);
       removeMeta("twitter:image");
@@ -186,6 +191,12 @@ function CmsPageSeo({ page, globalSeo }: { page: CmsPage; globalSeo?: SeoSetting
       removeMeta("twitter:card");
       removeMeta("twitter:site");
       removeMeta("twitter:image");
+      if (preview) {
+        removeMeta("og:image:width", true);
+        removeMeta("og:image:height", true);
+        removeMeta("og:image:alt", true);
+        removeMeta("twitter:image:alt");
+      }
     };
   }, [page, globalSeo]);
 

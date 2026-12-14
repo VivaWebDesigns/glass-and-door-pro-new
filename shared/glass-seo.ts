@@ -1,4 +1,4 @@
-import { SERVICES_HERO_IMAGE } from "./glass-hero-images";
+import { HOME_SOCIAL_IMAGE, SERVICES_HERO_IMAGE } from "./glass-hero-images";
 import type { CmsPage } from "./schema";
 import { normalizeSeoDescription } from "./seo-description";
 import { getGlassLocationSearchCopy } from "./glass-location-search";
@@ -51,6 +51,16 @@ const serviceHubOffers = [
   ["Commercial Door Replacement & Repair", "/services/commercial-door-replacement-repair"],
   ["Commercial Window Replacement", "/services/commercial-window-replacement"],
 ] as const;
+
+export const HOME_LINK_PREVIEW = {
+  title: "Glass & Door Pro | Charlotte Windows, Doors & Showers",
+  description:
+    "Get a free quote from Doug for window installation, entry doors or custom frameless showers in Charlotte, NC.",
+  image: HOME_SOCIAL_IMAGE,
+  alt: "Black-framed windows and a glass entry door on a white brick home",
+  width: "1200",
+  height: "630",
+};
 
 export const GLASS_HUB_SEO = {
   services: {
