@@ -574,7 +574,7 @@ describe("public-prerender.service", () => {
       title: "Home",
       slug: "home",
       pageType: "home",
-      seoTitle: "Glass & Door Services in Charlotte & Monroe, NC",
+      seoTitle: "Windows, Doors & Frameless Showers in Charlotte, NC | Glass & Door Pro",
       seoDescription:
         "Glass & Door Pro serves Charlotte and Monroe, NC with frameless shower doors, window installation, door replacement, window repair, and commercial glass.",
       content: {
@@ -603,7 +603,7 @@ describe("public-prerender.service", () => {
     const snapshot = await getPublicHtmlSnapshot("/");
 
     expect(snapshot?.title).toBe(
-      "Glass & Door Pro | Glass & Door Services in Charlotte & Monroe, NC",
+      "Windows, Doors & Frameless Showers in Charlotte, NC | Glass & Door Pro",
     );
     expect(snapshot?.bodyHtml).toContain(
       "<h1>Charlotte &amp; Beyond Custom Windows &amp; Doors Custom Showers</h1>",

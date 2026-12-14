@@ -118,9 +118,10 @@ function CmsPageSeo({ page, globalSeo }: { page: CmsPage; globalSeo?: SeoSetting
       seoOverride?.title || page.seoTitle || page.title,
     );
     const titleSuffix = globalSeo?.titleSuffix ?? " | Glass & Door Pro";
-    const titleFormatter = isGlassServicePageSlug(page.slug)
-      ? formatBrandLastTitle
-      : formatBrandFirstTitle;
+    const titleFormatter =
+      page.slug === "home" || isGlassServicePageSlug(page.slug)
+        ? formatBrandLastTitle
+        : formatBrandFirstTitle;
     const headTitle =
       getGlassLocationSearchCopy(page.slug) || seoOverride?.unbrandedTitle
         ? effectiveTitle || page.title

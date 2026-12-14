@@ -388,6 +388,7 @@ const homepageContentReplacements = [
 ] as const;
 
 const legacyHomepageSeoTitles = new Set([
+  "Glass & Door Pro | Charlotte Glass, Door & Window Services",
   "Glass & Door Services in Charlotte NC",
   "Glass & Door Services in Charlotte, NC",
   "Glass & Door Services in Charlotte & Monroe, NC",
@@ -976,7 +977,7 @@ async function normalizeStoredCmsPages() {
         }
 
         if (page.seoTitle && legacyHomepageSeoTitles.has(page.seoTitle)) {
-          updates.seoTitle = "Glass & Door Pro | Charlotte Glass, Door & Window Services";
+          updates.seoTitle = "Windows, Doors & Frameless Showers in Charlotte, NC | Glass & Door Pro";
         }
 
         const content = ensureHomepageServicesLayout(updates.content ?? page.content);

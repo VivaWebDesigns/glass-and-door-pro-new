@@ -81,7 +81,7 @@ const FALLBACK_STATIC_PAGES: Record<
   { title: string; heading?: string; description: string; body: string; noindex?: boolean }
 > = {
   "/": {
-    title: "Charlotte Glass, Door & Window Services",
+    title: "Windows, Doors & Frameless Showers in Charlotte, NC",
     heading: "Glass, Door & Window Services Across Greater Charlotte",
     description:
       "Explore frameless showers, window installation, door installation, window repair, and commercial glass from Glass & Door Pro.",
@@ -1264,7 +1264,8 @@ function buildCmsSnapshot(
       getGlassLocationSearchCopy(normalizedVisiblePage.slug) || seoOverride?.unbrandedTitle
         ? title
         : buildHeadTitle(title, seo, {
-            brandLast: isGlassServicePageSlug(normalizedVisiblePage.slug),
+            brandLast:
+              normalizedVisiblePage.slug === "home" || isGlassServicePageSlug(normalizedVisiblePage.slug),
           }),
     description,
     canonicalUrl,
@@ -1353,7 +1354,7 @@ function buildFallbackSnapshot(
   ].filter(Boolean) as Array<Record<string, unknown>>;
 
   return {
-    title: buildHeadTitle(fallback.title, seo),
+    title: buildHeadTitle(fallback.title, seo, { brandLast: pathname === "/" }),
     description: fallback.description,
     canonicalUrl: `${siteUrl}${pathname}`,
     ogImageUrl: absoluteUrl(seo?.defaultOgImageUrl, siteUrl) || null,

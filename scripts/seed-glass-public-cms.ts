@@ -4932,7 +4932,7 @@ export async function seedGlassPublicCms() {
         status: "published",
         template: "full-width",
         content: glassHomeContent,
-        seoTitle: "Glass & Door Pro | Charlotte Glass, Door & Window Services",
+        seoTitle: "Windows, Doors & Frameless Showers in Charlotte, NC | Glass & Door Pro",
         seoDescription:
           "Owner-operated glass and door services in Charlotte, NC. Frameless showers, window installation, door installation, window repair and commercial glass by Doug.",
         seoKeywords:
@@ -4950,7 +4950,7 @@ export async function seedGlassPublicCms() {
       status: "published",
       template: "full-width",
       content: glassHomeContent,
-      seoTitle: "Glass & Door Pro | Charlotte Glass, Door & Window Services",
+      seoTitle: "Windows, Doors & Frameless Showers in Charlotte, NC | Glass & Door Pro",
       seoDescription:
         "Owner-operated glass and door services in Charlotte, NC. Frameless showers, window installation, door installation, window repair and commercial glass by Doug.",
       seoKeywords:

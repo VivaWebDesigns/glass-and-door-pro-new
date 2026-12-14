@@ -991,7 +991,7 @@ describe("ensureSystemCmsPages", () => {
       {
         id: "home-id",
         slug: "home",
-        seoTitle: "Glass & Door Services in Charlotte NC",
+        seoTitle: "Glass & Door Pro | Charlotte Glass, Door & Window Services",
         seoDescription: "Already clean.",
         content: {
           _system: { callFirstButtons2026: true },
@@ -1036,7 +1036,7 @@ describe("ensureSystemCmsPages", () => {
 
     expect(mockUpdatePage).toHaveBeenCalledTimes(1);
     expect(mockUpdatePage).toHaveBeenCalledWith("home-id", {
-      seoTitle: "Glass & Door Pro | Charlotte Glass, Door & Window Services",
+      seoTitle: "Windows, Doors & Frameless Showers in Charlotte, NC | Glass & Door Pro",
       content: {
         _system: { callFirstButtons2026: true },
         blocks: [
