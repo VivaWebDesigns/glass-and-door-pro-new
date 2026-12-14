@@ -1,7 +1,12 @@
 import { applyWindowDesign } from "@shared/glass-window-design";
 import { GLASS_HOME_HERO_HEADING } from "@shared/glass-hero-heading";
 import { GLASS_SHOWER_BENEFITS } from "@shared/glass-shower-benefits";
-import { HOME_MOBILE_HERO_IMAGE, HOME_DESKTOP_HERO_IMAGE } from "@shared/glass-hero-images";
+import {
+  HOME_MOBILE_HERO_IMAGE,
+  HOME_DESKTOP_HERO_IMAGE,
+  SERVICES_HERO_IMAGE,
+  SERVICES_HERO_ALT,
+} from "@shared/glass-hero-images";
 import { randomUUID } from "crypto";
 import { storage } from "../storage";
 import { normalizeSeoDescription } from "@shared/seo-description";
@@ -1195,6 +1200,26 @@ async function normalizeStoredCmsPages() {
       );
       if (contentWithCommercialLink) {
         updates.content = contentWithCommercialLink as InsertCmsPage["content"];
+      }
+
+      if (page.slug === "services") {
+        const content = updates.content ?? page.content;
+        if (isRecord(content) && Array.isArray(content.blocks)) {
+          const [hero, ...rest] = content.blocks;
+          if (
+            isRecord(hero) &&
+            hero.type === "hero" &&
+            isRecord(hero.props) &&
+            hero.props.backgroundImageUrl === "/images/glass-door-pro/gallery-shower1-1280w.webp"
+          ) {
+            const props = {
+              ...hero.props,
+              backgroundImageUrl: SERVICES_HERO_IMAGE,
+              backgroundImageAlt: SERVICES_HERO_ALT,
+            };
+            updates.content = { ...content, blocks: [{ ...hero, props }, ...rest] };
+          }
+        }
       }
 
       if (page.slug === "services-commercial-door-replacement-repair") {

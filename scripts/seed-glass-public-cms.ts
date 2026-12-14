@@ -1,7 +1,12 @@
 import { applyWindowDesign } from "../shared/glass-window-design";
 import { GLASS_HOME_HERO_HEADING } from "../shared/glass-hero-heading";
 import { GLASS_SHOWER_BENEFITS } from "../shared/glass-shower-benefits";
-import { HOME_SOCIAL_IMAGE, HOME_DESKTOP_HERO_IMAGE } from "../shared/glass-hero-images";
+import {
+  HOME_SOCIAL_IMAGE,
+  HOME_DESKTOP_HERO_IMAGE,
+  SERVICES_HERO_IMAGE,
+  SERVICES_HERO_ALT,
+} from "../shared/glass-hero-images";
 import { withRelatedServices } from "../shared/glass-related-services";
 import { randomUUID } from "crypto";
 import { pathToFileURL } from "url";
@@ -1458,8 +1463,8 @@ const glassServicesContent: InsertCmsPage["content"] = {
       heading: "Glass and Door Services in Charlotte, NC",
       subheading:
         "Frameless showers, windows, and doors for your home, plus storefront glass and commercial doors for your business — measured and installed personally by Doug across Charlotte and nearby towns.",
-      imageUrl: "/images/glass-door-pro/gallery-shower1-1280w.webp",
-      imageAlt: "Frameless glass shower and home glass services in the Charlotte area",
+      imageUrl: SERVICES_HERO_IMAGE,
+      imageAlt: SERVICES_HERO_ALT,
       imagePositionY: 42,
       primaryText: "Get a Free Quote",
     }),

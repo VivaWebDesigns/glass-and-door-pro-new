@@ -2,10 +2,14 @@ export const HOME_DESKTOP_HERO_IMAGE = "/images/glass-door-pro/home-exterior-des
 export const HOME_SOCIAL_IMAGE = "/images/glass-door-pro/home-exterior-share.jpg";
 export const HOME_MOBILE_HERO_IMAGE = "/images/glass-door-pro/home-exterior-mobile.webp";
 
+export const SERVICES_HERO_IMAGE = "/images/glass-door-pro/services-hub-hero.webp";
+export const SERVICES_HERO_ALT = "Wood and glass double entry doors beside black-framed windows";
+
 export const MOBILE_HERO_MEDIA = "(max-width: 640px)";
 export const DESKTOP_HERO_MEDIA = "(min-width: 641px)";
 
 const mobileHeroImages = new Set([
+  SERVICES_HERO_IMAGE,
   "/images/glass-door-pro/gallery-shower1-1280w.webp",
   "/images/glass-door-pro/reviews-hero-1920w.webp",
   "/images/glass-door-pro/charming-suburban-home-hero-1920x1080.webp",
