@@ -33,6 +33,16 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
@@ -708,6 +718,7 @@ export default function AdminFormsPage() {
 function SubmissionListButton({
   submission,
   setSelectedEntryId,
+  deleteSubmissionMutation,
 }: {
   submission: {
     id: string;
@@ -717,16 +728,24 @@ function SubmissionListButton({
     source: string | null;
   };
   setSelectedEntryId: React.Dispatch<React.SetStateAction<string | null>>;
+  deleteSubmissionMutation: UseMutationResult<
+    void,
+    Error,
+    { formId: string; submissionId: string },
+    unknown
+  >;
 }) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
   return (
-    <button
-      type="button"
-      onClick={() => setSelectedEntryId(submission.id)}
-      className="w-full rounded-xl border p-4 text-left transition-colors hover:border-primary hover:bg-primary/5"
-      data-testid={`card-form-entry-${submission.id}`}
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setSelectedEntryId(submission.id)}
+        className="w-full rounded-xl border p-4 pr-28 text-left transition-colors hover:border-primary hover:bg-primary/5"
+        data-testid={`card-form-entry-${submission.id}`}
+      >
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-medium">{getSubmissionDisplayName(submission)}</p>
             <Badge variant="outline">{formatSubmissionDate(submission.createdAt)}</Badge>
@@ -737,9 +756,49 @@ function SubmissionListButton({
             {getSubmissionMessageExcerpt(submission)}
           </p>
         </div>
-        <span className="text-xs font-medium text-primary">Open</span>
+      </button>
+      <div className="absolute right-3 top-3 flex items-center gap-1">
+        <span className="pointer-events-none px-1 text-xs font-medium text-primary">Open</span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+          onClick={() => setConfirmOpen(true)}
+          disabled={deleteSubmissionMutation.isPending}
+          aria-label={`Delete entry from ${getSubmissionDisplayName(submission)}`}
+          data-testid={`button-delete-form-entry-list-${submission.id}`}
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
       </div>
-    </button>
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this entry?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The entry from {getSubmissionDisplayName(submission)} will be permanently removed.
+              This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() =>
+                deleteSubmissionMutation.mutate({
+                  formId: submission.formId,
+                  submissionId: submission.id,
+                })
+              }
+              data-testid={`button-confirm-delete-form-entry-${submission.id}`}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }
 
@@ -1788,6 +1847,7 @@ function FormEntriesTab({
                     key={submission.id}
                     submission={submission}
                     setSelectedEntryId={setSelectedEntryId}
+                    deleteSubmissionMutation={deleteSubmissionMutation}
                   />
                 ))}
               </div>
