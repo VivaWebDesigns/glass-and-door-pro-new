@@ -43,6 +43,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
@@ -84,6 +85,10 @@ import {
   ArrowLeft,
   Download,
   Inbox,
+  Blocks,
+  Search,
+  ArrowUpRight,
+  FileText,
 } from "lucide-react";
 import { useLockedResourceEditor } from "@/hooks/use-locked-resource-editor";
 import type { useEditorLock } from "@/hooks/use-editor-lock";
@@ -716,10 +721,12 @@ export default function AdminFormsPage() {
 }
 
 function SubmissionListButton({
+  index,
   submission,
   setSelectedEntryId,
   deleteSubmissionMutation,
 }: {
+  index: number;
   submission: {
     id: string;
     data: Record<string, unknown>;
@@ -737,28 +744,54 @@ function SubmissionListButton({
 }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
+  const name = getSubmissionDisplayName(submission);
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
   return (
-    <div className="relative">
+    <article
+      className="form-entry relative min-w-0 rounded-2xl border bg-white"
+      style={{ animationDelay: `${Math.min(index, 6) * 45}ms` }}
+    >
       <button
         type="button"
         onClick={() => setSelectedEntryId(submission.id)}
-        className="w-full rounded-xl border p-4 pr-28 text-left transition-colors hover:border-primary hover:bg-primary/5"
+        className="flex h-full w-full flex-col rounded-2xl p-4 text-left focus-visible:ring-2 focus-visible:ring-primary sm:min-h-56 sm:p-5"
         data-testid={`card-form-entry-${submission.id}`}
       >
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="font-medium">{getSubmissionDisplayName(submission)}</p>
-            <Badge variant="outline">{formatSubmissionDate(submission.createdAt)}</Badge>
-            {submission.source ? <Badge variant="secondary">{submission.source}</Badge> : null}
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">{getSubmissionEmail(submission)}</p>
-          <p className="mt-3 text-sm text-foreground/85">
-            {getSubmissionMessageExcerpt(submission)}
-          </p>
-        </div>
+        <span className="flex w-full items-center gap-3 pr-8">
+          <span
+            aria-hidden="true"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e1f5fa] text-sm font-bold text-[#086882]"
+          >
+            {initials}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[15px] font-semibold tracking-tight">{name}</span>
+            <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+              {getSubmissionEmail(submission)}
+            </span>
+          </span>
+        </span>
+        <span className="my-4 line-clamp-3 break-words text-sm leading-relaxed text-[#354f5d] [overflow-wrap:anywhere]">
+          {getSubmissionMessageExcerpt(submission)}
+        </span>
+        <span className="mt-auto flex w-full flex-wrap items-center gap-2 border-t pt-3 text-xs text-muted-foreground">
+          <span>{formatSubmissionDate(submission.createdAt)}</span>
+          {submission.source && (
+            <span className="max-w-24 truncate rounded-md bg-[#e1f5fa] px-2 py-1 text-[11px] text-[#006e89]">
+              {submission.source}
+            </span>
+          )}
+          <span className="ml-auto flex items-center gap-1 font-semibold text-[#006e89]">
+            Open entry <ArrowUpRight className="h-4 w-4" />
+          </span>
+        </span>
       </button>
-      <div className="absolute right-3 top-3 flex items-center gap-1">
-        <span className="pointer-events-none px-1 text-xs font-medium text-primary">Open</span>
+      <div className="absolute right-2 top-3">
         <Button
           type="button"
           variant="ghost"
@@ -798,7 +831,7 @@ function SubmissionListButton({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </article>
   );
 }
 
@@ -881,41 +914,6 @@ function SelectedSubmissionDetail({
         )}
       </div>
     </div>
-  );
-}
-
-function EntriesFormButton({
-  form,
-  setRequestedEntriesFormId,
-  setSelectedEntryId,
-  selectedEntriesFormId,
-}: {
-  form: CmsForm;
-  setRequestedEntriesFormId: React.Dispatch<React.SetStateAction<string | null>>;
-  setSelectedEntryId: React.Dispatch<React.SetStateAction<string | null>>;
-  selectedEntriesFormId: string | null;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        setRequestedEntriesFormId(form.id);
-        setSelectedEntryId(null);
-      }}
-      className={cn(
-        "w-full rounded-lg border px-3 py-3 text-left transition-colors",
-        selectedEntriesFormId === form.id ? "border-primary bg-primary/5" : "hover:bg-muted/40",
-      )}
-      data-testid={`button-select-form-entries-${form.id}`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm font-medium">{form.name}</p>
-          <p className="mt-1 truncate text-xs text-muted-foreground">{form.slug}</p>
-        </div>
-        <Badge variant="outline">{form.kind}</Badge>
-      </div>
-    </button>
   );
 }
 
@@ -1750,111 +1748,158 @@ function FormEntriesTab({
     unknown
   >;
 }) {
-  return (
-    <TabsContent value="entries" className="mt-0">
-      <div className="grid gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
-        <Card className="h-fit">
-          <CardHeader>
-            <CardTitle className="text-base">Active Forms</CardTitle>
-            <CardDescription>
-              Choose a live form to review everything submitted through the site.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {activeForms.length === 0 ? (
-              <div className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
-                No active forms are available yet.
-              </div>
-            ) : (
-              activeForms.map((form) => (
-                <EntriesFormButton
-                  key={form.id}
-                  form={form}
-                  setRequestedEntriesFormId={setRequestedEntriesFormId}
-                  setSelectedEntryId={setSelectedEntryId}
-                  selectedEntriesFormId={selectedEntriesFormId}
-                />
-              ))
-            )}
-          </CardContent>
-        </Card>
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLowerCase();
+  const matches = query
+    ? submissions.filter(
+        (submission) =>
+          Object.values(submission.data ?? {}).some((value) =>
+            stringifySubmissionValue(value).toLowerCase().includes(query),
+          ) || getSubmissionDisplayName(submission).toLowerCase().includes(query),
+      )
+    : submissions;
 
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Inbox className="h-4 w-4 text-primary" />
-                Form Entries
-              </CardTitle>
-              <CardDescription>
-                Stored submissions remain here even after notification emails are sent.
-              </CardDescription>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  if (!selectedEntriesFormId || submissions.length === 0) return;
-                  const selectedForm = activeForms.find(
-                    (form) => form.id === selectedEntriesFormId,
-                  );
-                  const csv = buildSubmissionCsv(submissions);
-                  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-                  const url = URL.createObjectURL(blob);
-                  const anchor = document.createElement("a");
-                  anchor.href = url;
-                  anchor.download = `${selectedForm?.slug ?? "form"}-entries.csv`;
-                  anchor.click();
-                  URL.revokeObjectURL(url);
-                }}
-                disabled={!selectedEntriesFormId || submissions.length === 0}
-                data-testid="button-export-form-entries"
+  return (
+    <TabsContent value="entries" className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <h2 className="flex w-full items-center gap-2 font-heading text-xl font-bold tracking-tight sm:w-auto">
+          Entries
+          <span
+            aria-live="polite"
+            className="rounded-lg bg-[#d9f1fa] px-2 py-1 text-xs font-semibold text-[#006e89]"
+          >
+            {matches.length}
+          </span>
+        </h2>
+        <Select
+          value={selectedEntriesFormId ?? ""}
+          disabled={!activeForms.length}
+          onValueChange={(id) => {
+            setSearch("");
+            setRequestedEntriesFormId(id);
+            setSelectedEntryId(null);
+          }}
+        >
+          <SelectTrigger
+            aria-label="Active forms"
+            className="mr-auto h-10 min-w-0 flex-1 gap-2 rounded-xl bg-white px-2 text-xs font-semibold sm:max-w-56 sm:px-3 sm:text-sm"
+          >
+            <FileText className="h-4 w-4 shrink-0 text-primary" />
+            <SelectValue placeholder="No active forms">
+              {activeForms.find((form) => form.id === selectedEntriesFormId)?.name}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {activeForms.map((form) => (
+              <SelectItem
+                key={form.id}
+                value={form.id}
+                data-testid={`button-select-form-entries-${form.id}`}
+                textValue={form.name}
               >
-                <Download className="mr-2 h-4 w-4" />
-                Export CSV
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {!selectedEntriesFormId ? (
-              <div className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
-                Select an active form to view its entries.
-              </div>
-            ) : isSubmissionsLoading ? (
-              <div className="space-y-3">
-                <Card className="border-dashed">
-                  <CardContent className="py-8 text-center text-sm text-muted-foreground">
-                    Loading form entries…
-                  </CardContent>
-                </Card>
-              </div>
-            ) : submissions.length === 0 ? (
-              <div className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
-                No entries have been submitted for this form yet.
-              </div>
-            ) : selectedSubmission ? (
-              <SelectedSubmissionDetail
-                setSelectedEntryId={setSelectedEntryId}
-                selectedSubmission={selectedSubmission}
-                deleteSubmissionMutation={deleteSubmissionMutation}
-                selectedEntriesFormId={selectedEntriesFormId}
-              />
-            ) : (
-              <div className="space-y-3">
-                {submissions.map((submission) => (
-                  <SubmissionListButton
-                    key={submission.id}
-                    submission={submission}
-                    setSelectedEntryId={setSelectedEntryId}
-                    deleteSubmissionMutation={deleteSubmissionMutation}
-                  />
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                {form.name}
+                <span className="ml-2 text-xs text-muted-foreground">
+                  {" "}
+                  {form.slug} · {form.kind}
+                </span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <label
+          className={cn(
+            "relative md:w-48",
+            search
+              ? "max-md:order-last max-md:w-full"
+              : "max-md:w-10 max-md:focus-within:order-last max-md:focus-within:w-full",
+          )}
+        >
+          <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+          <Input
+            type="search"
+            aria-label="Search entries"
+            placeholder="Search entries"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            className="h-10 rounded-xl bg-white pl-9 max-md:placeholder:text-transparent max-md:focus:placeholder:text-muted-foreground"
+          />
+        </label>
+        <Button
+          type="button"
+          variant="outline"
+          className="h-10 rounded-xl bg-white px-3 text-xs sm:text-sm"
+          title="Export all entries for this form"
+          onClick={() => {
+            if (!selectedEntriesFormId || submissions.length === 0) return;
+            const selectedForm = activeForms.find((form) => form.id === selectedEntriesFormId);
+            const csv = buildSubmissionCsv(submissions);
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement("a");
+            anchor.href = url;
+            anchor.download = `${selectedForm?.slug ?? "form"}-entries.csv`;
+            anchor.click();
+            URL.revokeObjectURL(url);
+          }}
+          disabled={!selectedEntriesFormId || submissions.length === 0}
+          data-testid="button-export-form-entries"
+        >
+          <Download className="mr-2 h-4 w-4" />
+          Export CSV
+        </Button>
       </div>
+      {!selectedEntriesFormId ? (
+        <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+          No active forms are available yet.
+        </div>
+      ) : isSubmissionsLoading ? (
+        <div className="space-y-3">
+          <Card className="border-dashed">
+            <CardContent className="py-8 text-center text-sm text-muted-foreground">
+              Loading form entries…
+            </CardContent>
+          </Card>
+        </div>
+      ) : submissions.length === 0 ? (
+        <div className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+          No entries have been submitted for this form yet.
+        </div>
+      ) : matches.length === 0 ? (
+        <p className="py-10 text-center text-sm text-muted-foreground">No matching entries.</p>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {matches.map((submission, index) => (
+            <SubmissionListButton
+              key={submission.id}
+              index={index}
+              submission={submission}
+              setSelectedEntryId={setSelectedEntryId}
+              deleteSubmissionMutation={deleteSubmissionMutation}
+            />
+          ))}
+        </div>
+      )}
+      {selectedSubmission && selectedEntriesFormId && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setSelectedEntryId(null);
+          }}
+        >
+          <DialogContent
+            aria-describedby={undefined}
+            className="max-h-[90dvh] w-[94vw] max-w-2xl overflow-y-auto rounded-2xl bg-white p-4 pt-10 [overflow-wrap:anywhere] sm:p-6 sm:pt-10"
+          >
+            <DialogTitle className="sr-only">Form entry</DialogTitle>
+            <SelectedSubmissionDetail
+              setSelectedEntryId={setSelectedEntryId}
+              selectedSubmission={selectedSubmission}
+              deleteSubmissionMutation={deleteSubmissionMutation}
+              selectedEntriesFormId={selectedEntriesFormId}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
     </TabsContent>
   );
 }
@@ -2801,17 +2846,34 @@ function FormsPageHeader({
   handleCreateForm: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-heading font-semibold" data-testid="text-admin-forms-title">
+    <div className="forms-hero relative isolate flex flex-wrap items-start justify-between gap-3 overflow-hidden rounded-[20px] border border-[#c7e7f0] px-4 py-6 shadow-sm sm:p-9">
+      <svg
+        aria-hidden="true"
+        className="forms-wave pointer-events-none absolute inset-y-0 -right-[23%] -z-10 h-full w-[85%] opacity-80 sm:right-0 sm:w-[65%] sm:opacity-100"
+        viewBox="0 0 720 180"
+        preserveAspectRatio="none"
+        fill="none"
+      >
+        {Array.from({ length: 46 }, (_, i) => (
+          <path
+            key={i}
+            stroke={`hsl(${188 + (i % 14)} 87% 41% / .48)`}
+            d={`M0 ${162 + i} C160 ${170 - i * 5} 230 ${-110 + i * 7} 380 ${90 + i * 2} S570 ${-60 - i * 2} 760 ${45 + i * 4}`}
+          />
+        ))}
+      </svg>
+      <div className="flex-1">
+        <h1
+          className="font-heading text-[33px] font-extrabold leading-tight tracking-tight sm:text-[42px]"
+          data-testid="text-admin-forms-title"
+        >
           Forms
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Build reusable forms, wire them to Mailchimp tags, and assign them to blocks, widgets, and
-          system workflows.
+        <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground sm:text-sm">
+          Build forms and review incoming submissions.
         </p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 [&_button]:h-10 [&_button]:rounded-xl [&_button]:shadow-md">
         {activeTab === "builder" && draft ? (
           <>
             <EditorSaveIndicator state={saveState.state} />
@@ -3065,7 +3127,7 @@ function FormsPageContent() {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="mx-auto max-w-[1600px] space-y-2 p-4 sm:px-[5vw] sm:py-8">
       {activeTab === "builder" ? <EditorLockNotice editorLock={editorLock} /> : null}
 
       <FormsPageHeader
@@ -3078,12 +3140,12 @@ function FormsPageContent() {
       />
 
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-        <TabsList>
+        <TabsList className="forms-tabs flex h-auto justify-around gap-4 rounded-none border-b bg-transparent p-0 sm:justify-start sm:gap-7">
           <TabsTrigger value="builder" data-testid="tab-forms-builder">
-            Form Builder
+            <Blocks className="h-4 w-4" /> Form Builder
           </TabsTrigger>
           <TabsTrigger value="entries" data-testid="tab-forms-entries">
-            Form Entries
+            <Inbox className="h-4 w-4" /> Form Entries
           </TabsTrigger>
         </TabsList>
 

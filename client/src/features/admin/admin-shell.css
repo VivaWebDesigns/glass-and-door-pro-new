@@ -1,0 +1,81 @@
+.admin-shell {
+  --foreground: 198 61% 15%;
+  --muted-foreground: 200 19% 40%;
+  --border: 199 33% 89%;
+  --card-border: var(--border);
+  color: #0f2f3d;
+  background: linear-gradient(175deg, #e9f6fb, #f4f8fa 45%, #edf5f8);
+}
+
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.825rem;
+  font-weight: 550;
+  white-space: nowrap;
+  color: #526b79;
+}
+.admin-nav-link:hover,
+.admin-nav-link[data-state="open"] {
+  background: #e1f5fa;
+  color: #006e89;
+}
+.admin-nav-link[aria-current],
+.admin-nav-link[data-active="true"],
+.forms-hero button {
+  background: linear-gradient(115deg, #0f6f85, #167f9b);
+  color: white;
+}
+
+.forms-hero,
+.form-entry {
+  box-shadow:
+    0 2px 4px #00344f05,
+    0 8px 20px #00344f08;
+}
+
+.forms-hero {
+  background: linear-gradient(108deg, white 7%, #e8f7fb 42%, #ade7f3 80%, #d7f6fa);
+}
+
+.forms-wave {
+  mask-image: linear-gradient(90deg, transparent, black 45%);
+}
+
+.forms-tabs [role="tab"] {
+  gap: 0.5rem;
+  padding: 1rem 0.125rem;
+  font-weight: 600;
+  border-radius: 0;
+}
+.forms-tabs [role="tab"][data-state="active"] {
+  color: #006e89;
+  background: transparent;
+  box-shadow: 0 2px #1a8ead;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .form-entry {
+    animation: entry-appear 420ms backwards;
+    transition:
+      transform 200ms,
+      box-shadow 200ms,
+      border-color 200ms;
+  }
+  .form-entry:hover,
+  .form-entry:focus-within {
+    transform: translateY(-3px);
+    border-color: #1a8ead;
+    box-shadow: 0 9px 24px #10294414;
+  }
+}
+
+@keyframes entry-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
