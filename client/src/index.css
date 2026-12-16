@@ -454,104 +454,104 @@
 }
 
 :root.admin-mode {
-  --background: 153 18% 97%;
-  --foreground: 222 38% 19%;
-  --border: 153 14% 88%;
+  --background: 210 40% 98%;
+  --foreground: 195 21% 11%;
+  --border: 214 32% 91%;
 
   --card: 0 0% 100%;
-  --card-foreground: 222 38% 19%;
-  --card-border: 153 14% 88%;
+  --card-foreground: 195 21% 11%;
+  --card-border: 214 32% 91%;
 
-  --sidebar: 222 38% 19%;
-  --sidebar-foreground: 40 20% 98%;
-  --sidebar-border: 222 25% 27%;
-  --sidebar-primary: 153 20% 71%;
-  --sidebar-primary-foreground: 222 38% 12%;
-  --sidebar-accent: 222 28% 26%;
-  --sidebar-accent-foreground: 40 20% 98%;
-  --sidebar-ring: 175 37% 33%;
+  --sidebar: 195 21% 11%;
+  --sidebar-foreground: 210 40% 98%;
+  --sidebar-border: 195 15% 20%;
+  --sidebar-primary: 193 74% 39%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 195 15% 18%;
+  --sidebar-accent-foreground: 210 40% 98%;
+  --sidebar-ring: 193 74% 39%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222 38% 19%;
-  --popover-border: 153 14% 88%;
+  --popover-foreground: 195 21% 11%;
+  --popover-border: 214 32% 91%;
 
-  --primary: 175 37% 33%;
+  --primary: 193 75% 35%;
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 153 20% 92%;
-  --secondary-foreground: 222 38% 19%;
+  --secondary: 193 70% 95%;
+  --secondary-foreground: 191 80% 29%;
 
-  --muted: 153 14% 95%;
-  --muted-foreground: 222 15% 46%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 47%;
 
-  --accent: 175 37% 92%;
-  --accent-foreground: 175 37% 26%;
+  --accent: 193 70% 95%;
+  --accent-foreground: 191 80% 29%;
 
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 153 12% 84%;
-  --ring: 175 37% 33%;
-  --chart-1: 222 38% 19%;
-  --chart-2: 175 37% 36%;
-  --chart-3: 22 48% 44%;
-  --chart-4: 153 20% 71%;
-  --chart-5: 222 25% 35%;
+  --input: 214 32% 91%;
+  --ring: 193 74% 39%;
+  --chart-1: 193 74% 39%;
+  --chart-2: 190 69% 74%;
+  --chart-3: 191 80% 29%;
+  --chart-4: 215 20% 65%;
+  --chart-5: 195 21% 25%;
 
   --font-sans: "Inter", sans-serif;
   --font-serif: "Manrope", sans-serif;
-  --shadow-2xs: 0px 1px 2px 0px rgba(31, 42, 68, 0.03);
-  --shadow-xs: 0px 1px 3px 0px rgba(31, 42, 68, 0.05);
-  --shadow-sm: 0px 1px 3px 0px rgba(31, 42, 68, 0.06), 0px 1px 2px -1px rgba(31, 42, 68, 0.05);
-  --shadow: 0px 2px 4px 0px rgba(31, 42, 68, 0.06), 0px 1px 2px -1px rgba(31, 42, 68, 0.05);
-  --shadow-md: 0px 8px 16px -6px rgba(31, 42, 68, 0.1), 0px 4px 8px -4px rgba(31, 42, 68, 0.06);
-  --shadow-lg: 0px 16px 24px -8px rgba(31, 42, 68, 0.12), 0px 8px 16px -8px rgba(31, 42, 68, 0.08);
+  --shadow-2xs: 0px 1px 2px 0px rgba(15, 23, 42, 0.03);
+  --shadow-xs: 0px 1px 3px 0px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0px 1px 3px 0px rgba(15, 23, 42, 0.06), 0px 1px 2px -1px rgba(15, 23, 42, 0.05);
+  --shadow: 0px 2px 4px 0px rgba(15, 23, 42, 0.06), 0px 1px 2px -1px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0px 8px 16px -6px rgba(15, 23, 42, 0.1), 0px 4px 8px -4px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0px 16px 24px -8px rgba(15, 23, 42, 0.12), 0px 8px 16px -8px rgba(15, 23, 42, 0.08);
 }
 
 :root.dark.admin-mode {
-  --background: 222 38% 9%;
-  --foreground: 40 20% 96%;
-  --border: 222 25% 20%;
+  --background: 200 25% 7%;
+  --foreground: 210 40% 96%;
+  --border: 200 18% 17%;
 
-  --card: 222 34% 13%;
-  --card-foreground: 40 20% 96%;
-  --card-border: 222 25% 20%;
+  --card: 200 22% 10%;
+  --card-foreground: 210 40% 96%;
+  --card-border: 200 18% 17%;
 
-  --sidebar: 222 38% 7%;
-  --sidebar-foreground: 40 20% 96%;
-  --sidebar-border: 222 25% 16%;
-  --sidebar-primary: 153 20% 71%;
-  --sidebar-primary-foreground: 222 38% 9%;
-  --sidebar-accent: 222 28% 18%;
-  --sidebar-accent-foreground: 40 20% 96%;
-  --sidebar-ring: 175 40% 50%;
+  --sidebar: 200 25% 5%;
+  --sidebar-foreground: 210 40% 96%;
+  --sidebar-border: 200 18% 14%;
+  --sidebar-primary: 192 65% 52%;
+  --sidebar-primary-foreground: 200 25% 7%;
+  --sidebar-accent: 200 18% 15%;
+  --sidebar-accent-foreground: 210 40% 96%;
+  --sidebar-ring: 192 65% 52%;
 
-  --popover: 222 34% 13%;
-  --popover-foreground: 40 20% 96%;
-  --popover-border: 222 25% 20%;
+  --popover: 200 22% 10%;
+  --popover-foreground: 210 40% 96%;
+  --popover-border: 200 18% 17%;
 
-  --primary: 175 40% 50%;
-  --primary-foreground: 222 38% 9%;
+  --primary: 192 65% 52%;
+  --primary-foreground: 200 25% 7%;
 
-  --secondary: 222 25% 20%;
-  --secondary-foreground: 40 20% 96%;
+  --secondary: 195 45% 16%;
+  --secondary-foreground: 190 69% 80%;
 
-  --muted: 222 28% 16%;
-  --muted-foreground: 153 10% 68%;
+  --muted: 200 18% 13%;
+  --muted-foreground: 215 20% 65%;
 
-  --accent: 175 30% 20%;
-  --accent-foreground: 175 40% 85%;
+  --accent: 195 45% 16%;
+  --accent-foreground: 190 69% 80%;
 
   --destructive: 0 62% 45%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 222 25% 22%;
-  --ring: 175 40% 50%;
-  --chart-1: 175 40% 50%;
-  --chart-2: 153 20% 71%;
-  --chart-3: 22 55% 58%;
-  --chart-4: 222 20% 65%;
-  --chart-5: 40 20% 85%;
+  --input: 200 18% 17%;
+  --ring: 192 65% 52%;
+  --chart-1: 192 65% 52%;
+  --chart-2: 190 69% 74%;
+  --chart-3: 193 74% 39%;
+  --chart-4: 215 20% 65%;
+  --chart-5: 210 40% 80%;
 
   --font-sans: "Inter", sans-serif;
   --font-serif: "Manrope", sans-serif;
