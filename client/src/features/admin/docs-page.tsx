@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "./admin-page-header";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation, type UseMutationResult } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -531,33 +532,25 @@ function DocsHeader({
   openCreate: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-      <div className="space-y-2">
-        <h1 className="text-2xl font-heading font-bold" data-testid="text-page-title">
-          Documentation Library
-        </h1>
-        <p className="max-w-3xl text-sm text-muted-foreground">
-          Internal operating documentation for the CMS, content workflows, infrastructure,
-          deployment, and system architecture.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="outline"
-          onClick={() => syncMutation.mutate()}
-          disabled={syncMutation.isPending}
-          data-testid="button-sync-system-docs"
-        >
-          {syncMutation.isPending ? <LoadingSpinner /> : <RefreshCw className="mr-2 h-4 w-4" />}
-          Sync System Docs
-        </Button>
-        <Button onClick={openCreate} data-testid="button-create-doc">
-          <Plus className="mr-2 h-4 w-4" />
-          New Document
-        </Button>
-      </div>
-    </div>
+    <AdminPageHeader
+      title="Documentation Library"
+      titleTestId="text-page-title"
+      description="Internal operating documentation for the CMS, content workflows, infrastructure, deployment, and system architecture."
+    >
+      <Button
+        variant="outline"
+        onClick={() => syncMutation.mutate()}
+        disabled={syncMutation.isPending}
+        data-testid="button-sync-system-docs"
+      >
+        {syncMutation.isPending ? <LoadingSpinner /> : <RefreshCw className="mr-2 h-4 w-4" />}
+        Sync System Docs
+      </Button>
+      <Button onClick={openCreate} data-testid="button-create-doc">
+        <Plus className="mr-2 h-4 w-4" />
+        New Document
+      </Button>
+    </AdminPageHeader>
   );
 }
 
@@ -786,12 +779,12 @@ export default function DocsPage() {
 
   return (
     <AdminSidebar>
-      <div className="flex h-[calc(100vh-4rem)] min-h-0 flex-col gap-6 overflow-hidden p-6">
+      <div className="admin-page flex flex-col gap-6 xl:h-[calc(100dvh-4.5rem)] xl:min-h-[850px]">
         <DocsHeader syncMutation={syncMutation} openCreate={openCreate} />
 
         <DocsStats allDocs={allDocs} categories={categories} filteredDocs={filteredDocs} />
 
-        <div className="grid min-h-0 flex-1 gap-6 overflow-hidden xl:grid-cols-[260px_340px_minmax(0,1fr)]">
+        <div className="grid min-h-0 flex-1 gap-6 max-xl:auto-rows-[26rem] xl:grid-cols-[260px_340px_minmax(0,1fr)]">
           <DocCategoriesCard
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}

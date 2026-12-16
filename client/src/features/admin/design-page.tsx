@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "./admin-page-header";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { AdminSidebar } from "./admin-sidebar";
@@ -32,13 +33,13 @@ export default function AdminDesignPage({ initialSubview }: { initialSubview: Br
 
   return (
     <AdminSidebar>
-      <div className="p-6 max-w-5xl">
-        <h1 className="text-2xl font-heading font-bold mb-1" data-testid="text-design-title">
-          {copy.title}
-        </h1>
-        <p className="text-muted-foreground mb-6" data-testid="text-design-description">
-          {copy.description}
-        </p>
+      <div className="admin-page space-y-6">
+        <AdminPageHeader
+          title={copy.title}
+          titleTestId="text-design-title"
+          description={copy.description}
+          descriptionTestId="text-design-description"
+        />
 
         {isLoading ? (
           <div className="flex items-center justify-center p-12">

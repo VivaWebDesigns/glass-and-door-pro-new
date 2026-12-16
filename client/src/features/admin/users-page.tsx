@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "./admin-page-header";
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, type UseMutationResult } from "@tanstack/react-query";
 import { ProtectedRoute } from "@/components/shared/protected-route";
@@ -226,22 +227,17 @@ function UsersContent() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-heading font-semibold" data-testid="text-admin-users-title">
-            System Users
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Manage admin and editor accounts used to operate the platform. Directory members are
-            managed separately in the Directory app.
-          </p>
-        </div>
+    <div className="admin-page space-y-6">
+      <AdminPageHeader
+        title="System Users"
+        titleTestId="text-admin-users-title"
+        description="Manage admin and editor accounts used to operate the platform. Directory members are managed separately in the Directory app."
+      >
         <Button onClick={() => setCreateOpen(true)} data-testid="button-create-user">
           <Plus className="mr-2 h-4 w-4" />
           Add System User
         </Button>
-      </div>
+      </AdminPageHeader>
 
       <div className="relative w-full sm:w-80">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -249,12 +245,12 @@ function UsersContent() {
           placeholder="Search by name or email..."
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          className="pl-9"
+          className="h-10 rounded-xl bg-white pl-9"
           data-testid="input-search-users"
         />
       </div>
 
-      <div className="rounded-lg border">
+      <div className="admin-panel overflow-hidden rounded-2xl border bg-white">
         <Table data-testid="table-users">
           <TableHeader>
             <TableRow>

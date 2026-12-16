@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "../admin-page-header";
 import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { AdminSidebar } from "@/features/admin/admin-sidebar";
@@ -32,8 +33,6 @@ export default function CmsOverviewPage() {
       description: "Create and manage public website pages with SEO settings",
       icon: FileCode,
       href: "/admin/cms/pages",
-      color: "text-violet-600",
-      bg: "bg-violet-50 dark:bg-violet-950/30",
       available: true,
     },
     {
@@ -41,8 +40,6 @@ export default function CmsOverviewPage() {
       description: "Upload and manage images and files via Cloudflare R2",
       icon: Image,
       href: "/admin/cms/media",
-      color: "text-violet-500",
-      bg: "bg-violet-50 dark:bg-violet-950/30",
       available: true,
     },
     {
@@ -50,36 +47,30 @@ export default function CmsOverviewPage() {
       description: "Configure global SEO defaults and sitemap settings",
       icon: SearchIcon,
       href: "/admin/cms/seo",
-      color: "text-violet-400",
-      bg: "bg-violet-50 dark:bg-violet-950/30",
       available: false,
     },
   ];
 
   return (
     <AdminSidebar>
-      <div className="p-6 max-w-6xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-heading font-semibold" data-testid="text-cms-title">
-              Content Management System
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Manage your public-facing website pages, media, and SEO
-            </p>
-          </div>
+      <div className="admin-page space-y-6">
+        <AdminPageHeader
+          title="Content Management System"
+          titleTestId="text-cms-title"
+          description="Manage your public-facing website pages, media, and SEO"
+        >
           <Button onClick={() => navigate("/admin/cms/pages/new")} data-testid="button-create-page">
             <Plus className="h-4 w-4 mr-2" />
             Create Page
           </Button>
-        </div>
+        </AdminPageHeader>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Card data-testid="card-stat-total">
             <CardContent className="pt-5">
               <div className="flex items-center gap-3">
-                <div className="h-9 w-9 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center">
-                  <Globe className="h-4.5 w-4.5 text-violet-600" />
+                <div className="h-9 w-9 rounded-lg bg-[#e1f5fa] flex items-center justify-center">
+                  <Globe className="h-4.5 w-4.5 text-primary" />
                 </div>
                 <div>
                   {isLoading ? (
@@ -136,7 +127,7 @@ export default function CmsOverviewPage() {
           </Card>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {quickLinks.map((link) => (
             <Card
               key={link.href}
@@ -145,10 +136,8 @@ export default function CmsOverviewPage() {
               data-testid={`card-quicklink-${link.title.toLowerCase().replace(/\s+/g, "-")}`}
             >
               <CardContent className="pt-5 pb-4">
-                <div
-                  className={`h-9 w-9 rounded-lg ${link.bg} flex items-center justify-center mb-3`}
-                >
-                  <link.icon className={`h-4.5 w-4.5 ${link.color}`} />
+                <div className="h-10 w-10 rounded-xl bg-[#e1f5fa] flex items-center justify-center mb-3">
+                  <link.icon className="h-4.5 w-4.5 text-primary" />
                 </div>
                 <div className="flex items-center justify-between mb-1">
                   <h3 className="font-semibold text-sm">{link.title}</h3>
@@ -160,7 +149,7 @@ export default function CmsOverviewPage() {
                     </Badge>
                   )}
                 </div>
-                <p className="text-[11px] text-muted-foreground leading-snug">{link.description}</p>
+                <p className="text-sm text-muted-foreground leading-snug">{link.description}</p>
               </CardContent>
             </Card>
           ))}
@@ -173,7 +162,7 @@ export default function CmsOverviewPage() {
               Recently Updated Pages
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="overflow-x-auto">
             {pagesLoading ? (
               <div className="space-y-3">
                 {[...Array(3)].map((_, i) => (

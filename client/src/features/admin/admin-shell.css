@@ -25,39 +25,96 @@
 }
 .admin-nav-link[aria-current],
 .admin-nav-link[data-active="true"],
-.forms-hero button {
+.admin-hero button.bg-primary {
   background: linear-gradient(115deg, #0f6f85, #167f9b);
   color: white;
 }
 
-.forms-hero,
+.admin-page {
+  max-width: 1600px;
+  margin-inline: auto;
+  padding: 1rem;
+}
+@media (min-width: 640px) {
+  .admin-page {
+    padding: 2rem 5vw;
+  }
+}
+
+.admin-shell .shadcn-card.bg-card {
+  background-color: white;
+  border-radius: 1rem;
+}
+
+.admin-hero,
+.admin-shell .shadcn-card.bg-card,
+.admin-panel,
 .form-entry {
   box-shadow:
     0 2px 4px #00344f05,
     0 8px 20px #00344f08;
 }
 
-.forms-hero {
+.admin-hero {
   background: linear-gradient(108deg, white 7%, #e8f7fb 42%, #ade7f3 80%, #d7f6fa);
 }
 
-.forms-wave {
+.admin-hero button {
+  min-height: 2.5rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 10px #0a213124;
+}
+.admin-hero button:not(.bg-primary, .bg-destructive) {
+  background-color: white;
+  color: #0f2f3d;
+}
+
+.admin-wave {
   mask-image: linear-gradient(90deg, transparent, black 45%);
 }
 
-.forms-tabs [role="tab"] {
+.admin-shell .admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  height: auto;
+  gap: 0 clamp(1rem, 3vw, 1.75rem);
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid hsl(var(--border));
+}
+@media (max-width: 639px) {
+  .admin-shell .admin-tabs {
+    justify-content: space-around;
+    column-gap: 0.75rem;
+  }
+  .admin-wave {
+    mask-image: linear-gradient(90deg, transparent, #0005 55%, black 90%);
+  }
+}
+.admin-tabs [role="tab"] {
   gap: 0.5rem;
   padding: 1rem 0.125rem;
   font-weight: 600;
   border-radius: 0;
 }
-.forms-tabs [role="tab"][data-state="active"] {
+.admin-tabs [role="tab"][data-state="active"] {
   color: #006e89;
   background: transparent;
   box-shadow: 0 2px #1a8ead;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .admin-hero,
+  .admin-panel,
+  .admin-shell .shadcn-card.bg-card {
+    animation: entry-appear 350ms backwards;
+  }
+  .admin-shell .shadcn-card.cursor-pointer:hover {
+    border-color: #1a8ead;
+    box-shadow: 0 9px 24px #10294414;
+  }
   .form-entry {
     animation: entry-appear 420ms backwards;
     transition:

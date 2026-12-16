@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "../admin-page-header";
 import { useState } from "react";
 import type { ElementType } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -493,29 +494,22 @@ function SidebarEditor({ sidebar, onClose }: { sidebar: CmsSidebar | null; onClo
     <div className="space-y-6">
       <EditorLockNotice editorLock={editorLock} />
 
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-heading font-semibold">
-            {sidebar ? `Edit ${sidebar.name}` : "Create Sidebar"}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Build reusable sidebars from widget components.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            onClick={() => saveMutation.mutate()}
-            disabled={!name.trim() || saveMutation.isPending || editorLock.isReadOnly}
-            data-testid="button-save-sidebar"
-          >
-            {saveMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {sidebar ? "Save Sidebar" : "Create Sidebar"}
-          </Button>
-        </div>
-      </div>
+      <AdminPageHeader
+        title={sidebar ? `Edit ${sidebar.name}` : "Create Sidebar"}
+        description="Build reusable sidebars from widget components."
+      >
+        <Button variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button
+          onClick={() => saveMutation.mutate()}
+          disabled={!name.trim() || saveMutation.isPending || editorLock.isReadOnly}
+          data-testid="button-save-sidebar"
+        >
+          {saveMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {sidebar ? "Save Sidebar" : "Create Sidebar"}
+        </Button>
+      </AdminPageHeader>
 
       <SidebarDetailsCard
         name={name}
@@ -553,7 +547,7 @@ export default function CmsSidebarsPage() {
   if (editingSidebar !== null) {
     return (
       <AdminSidebar>
-        <div className="p-6 max-w-5xl mx-auto">
+        <div className="admin-page space-y-6">
           <SidebarEditor
             sidebar={editingSidebar === "new" ? null : editingSidebar}
             onClose={() => setEditingSidebar(null)}
@@ -565,21 +559,17 @@ export default function CmsSidebarsPage() {
 
   return (
     <AdminSidebar>
-      <div className="p-6 max-w-5xl mx-auto space-y-6">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-heading font-semibold" data-testid="text-sidebars-title">
-              Sidebars & Widgets
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Create reusable right-side sidebars for pages and blog posts.
-            </p>
-          </div>
+      <div className="admin-page space-y-6">
+        <AdminPageHeader
+          title="Sidebars & Widgets"
+          titleTestId="text-sidebars-title"
+          description="Create reusable right-side sidebars for pages and blog posts."
+        >
           <Button onClick={() => setEditingSidebar("new")} data-testid="button-create-sidebar">
             <Plus className="mr-2 h-4 w-4" />
             Create Sidebar
           </Button>
-        </div>
+        </AdminPageHeader>
 
         {isLoading ? (
           <div className="flex justify-center py-16">

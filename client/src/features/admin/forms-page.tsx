@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "./admin-page-header";
 import {
   useEffect,
   useLayoutEffect,
@@ -2846,52 +2847,29 @@ function FormsPageHeader({
   handleCreateForm: () => void;
 }) {
   return (
-    <div className="forms-hero relative isolate flex flex-wrap items-start justify-between gap-3 overflow-hidden rounded-[20px] border border-[#c7e7f0] px-4 py-6 shadow-sm sm:p-9">
-      <svg
-        aria-hidden="true"
-        className="forms-wave pointer-events-none absolute inset-y-0 -right-[23%] -z-10 h-full w-[85%] opacity-80 sm:right-0 sm:w-[65%] sm:opacity-100"
-        viewBox="0 0 720 180"
-        preserveAspectRatio="none"
-        fill="none"
-      >
-        {Array.from({ length: 46 }, (_, i) => (
-          <path
-            key={i}
-            stroke={`hsl(${188 + (i % 14)} 87% 41% / .48)`}
-            d={`M0 ${162 + i} C160 ${170 - i * 5} 230 ${-110 + i * 7} 380 ${90 + i * 2} S570 ${-60 - i * 2} 760 ${45 + i * 4}`}
-          />
-        ))}
-      </svg>
-      <div className="flex-1">
-        <h1
-          className="font-heading text-[33px] font-extrabold leading-tight tracking-tight sm:text-[42px]"
-          data-testid="text-admin-forms-title"
-        >
-          Forms
-        </h1>
-        <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground sm:text-sm">
-          Build forms and review incoming submissions.
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 [&_button]:h-10 [&_button]:rounded-xl [&_button]:shadow-md">
-        {activeTab === "builder" && draft ? (
-          <>
-            <EditorSaveIndicator state={saveState.state} />
-            <Button
-              onClick={() => saveMutation.mutate(draft)}
-              disabled={saveMutation.isPending || editorLock.isReadOnly}
-            >
-              <Save className="mr-2 h-4 w-4" />
-              {saveMutation.isPending ? "Saving…" : "Save Form"}
-            </Button>
-          </>
-        ) : null}
-        <Button onClick={handleCreateForm} data-testid="button-create-form">
-          <Plus className="mr-2 h-4 w-4" />
-          New Form
-        </Button>
-      </div>
-    </div>
+    <AdminPageHeader
+      title="Forms"
+      inlineMobileAction
+      titleTestId="text-admin-forms-title"
+      description="Build forms and review incoming submissions."
+    >
+      {activeTab === "builder" && draft ? (
+        <>
+          <EditorSaveIndicator state={saveState.state} />
+          <Button
+            onClick={() => saveMutation.mutate(draft)}
+            disabled={saveMutation.isPending || editorLock.isReadOnly}
+          >
+            <Save className="mr-2 h-4 w-4" />
+            {saveMutation.isPending ? "Saving…" : "Save Form"}
+          </Button>
+        </>
+      ) : null}
+      <Button onClick={handleCreateForm} data-testid="button-create-form">
+        <Plus className="mr-2 h-4 w-4" />
+        New Form
+      </Button>
+    </AdminPageHeader>
   );
 }
 
@@ -3127,7 +3105,7 @@ function FormsPageContent() {
   };
 
   return (
-    <div className="mx-auto max-w-[1600px] space-y-2 p-4 sm:px-[5vw] sm:py-8">
+    <div className="admin-page space-y-2">
       {activeTab === "builder" ? <EditorLockNotice editorLock={editorLock} /> : null}
 
       <FormsPageHeader
@@ -3140,7 +3118,7 @@ function FormsPageContent() {
       />
 
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-        <TabsList className="forms-tabs flex h-auto justify-around gap-4 rounded-none border-b bg-transparent p-0 sm:justify-start sm:gap-7">
+        <TabsList className="admin-tabs">
           <TabsTrigger value="builder" data-testid="tab-forms-builder">
             <Blocks className="h-4 w-4" /> Form Builder
           </TabsTrigger>

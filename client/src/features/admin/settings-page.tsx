@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "./admin-page-header";
 import { FontPreviewLoader } from "@/components/shared/font-preview-loader";
 import { useEffect, useRef, useState, type ChangeEvent, type ElementType } from "react";
 import { useQuery, useMutation, type UseMutationResult } from "@tanstack/react-query";
@@ -1669,7 +1670,7 @@ export function BrandingTab({
       )}
 
       <Tabs defaultValue={initialSubtab} className="space-y-6">
-        <TabsList className="grid w-full max-w-lg grid-cols-3" data-testid="tabs-branding-subtabs">
+        <TabsList className="admin-tabs" data-testid="tabs-branding-subtabs">
           <TabsTrigger value="branding" data-testid="tab-branding-subtab-branding">
             Branding
           </TabsTrigger>
@@ -2479,16 +2480,15 @@ export default function AdminSettingsPage() {
 
   return (
     <AdminSidebar>
-      <div className="p-6 max-w-4xl">
-        <h1 className="text-2xl font-heading font-bold mb-1" data-testid="text-settings-title">
-          System Settings
-        </h1>
-        <p className="text-muted-foreground mb-6">
-          Manage integrations, head markup, and system email templates.
-        </p>
+      <div className="admin-page space-y-6">
+        <AdminPageHeader
+          title="System Settings"
+          titleTestId="text-settings-title"
+          description="Manage integrations, head markup, and system email templates."
+        />
 
         <Tabs defaultValue="integrations">
-          <TabsList data-testid="tabs-settings">
+          <TabsList className="admin-tabs" data-testid="tabs-settings">
             <TabsTrigger value="integrations" data-testid="tab-integrations">
               Integrations
             </TabsTrigger>

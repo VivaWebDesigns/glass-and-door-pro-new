@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "../admin-page-header";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -93,22 +94,20 @@ export default function CmsPagesPage() {
 
   return (
     <AdminSidebar>
-      <div className="p-6 max-w-6xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-heading font-semibold" data-testid="text-cms-pages-title">
-              Pages
-            </h1>
-            <p className="text-muted-foreground mt-1">Manage your public-facing website pages</p>
-          </div>
+      <div className="admin-page space-y-6">
+        <AdminPageHeader
+          title="Pages"
+          titleTestId="text-cms-pages-title"
+          description="Manage your public-facing website pages"
+        >
           <Button onClick={() => navigate("/admin/cms/pages/new")} data-testid="button-new-page">
             <Plus className="h-4 w-4 mr-2" />
             New Page
           </Button>
-        </div>
+        </AdminPageHeader>
 
         <Card>
-          <CardContent className="pt-0">
+          <CardContent className="overflow-x-auto px-3 pt-0 sm:px-6">
             {isLoading ? (
               <div className="space-y-3 pt-6">
                 {[...Array(5)].map((_, i) => (

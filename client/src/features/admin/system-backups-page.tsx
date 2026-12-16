@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "./admin-page-header";
 import { useMutation, useQuery, type UseMutationResult } from "@tanstack/react-query";
 import { format, formatDistanceToNow } from "date-fns";
 import { useState } from "react";
@@ -459,7 +460,7 @@ function BackupStatsGrid({
             <Skeleton className="h-12 w-full" />
           ) : (
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e1f5fa] text-[#006e89]">
                 <HardDrive className="h-5 w-5" />
               </div>
               <div>
@@ -510,46 +511,39 @@ function BackupsHeader({
   data: BackupStatusResponse | undefined;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-heading font-semibold" data-testid="text-system-backups-title">
-          System Backups
-        </h1>
-        <p className="mt-1 text-muted-foreground">
-          Monitor automated snapshots, verify retention, and run a manual backup before risky
-          changes.
-        </p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => refetch()}
-          disabled={isFetching || runBackupMutation.isPending || isRestoreBackupPending}
-          data-testid="button-refresh-backup-status"
-        >
-          {isFetching ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <RefreshCw className="mr-2 h-4 w-4" />
-          )}
-          Refresh
-        </Button>
-        <Button
-          type="button"
-          onClick={() => runBackupMutation.mutate()}
-          disabled={!data?.configured || runBackupMutation.isPending || isRestoreBackupPending}
-          data-testid="button-run-backup-now"
-        >
-          {runBackupMutation.isPending ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <Database className="mr-2 h-4 w-4" />
-          )}
-          Run Backup Now
-        </Button>
-      </div>
-    </div>
+    <AdminPageHeader
+      title="System Backups"
+      titleTestId="text-system-backups-title"
+      description="Monitor automated snapshots, verify retention, and run a manual backup before risky changes."
+    >
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => refetch()}
+        disabled={isFetching || runBackupMutation.isPending || isRestoreBackupPending}
+        data-testid="button-refresh-backup-status"
+      >
+        {isFetching ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : (
+          <RefreshCw className="mr-2 h-4 w-4" />
+        )}
+        Refresh
+      </Button>
+      <Button
+        type="button"
+        onClick={() => runBackupMutation.mutate()}
+        disabled={!data?.configured || runBackupMutation.isPending || isRestoreBackupPending}
+        data-testid="button-run-backup-now"
+      >
+        {runBackupMutation.isPending ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : (
+          <Database className="mr-2 h-4 w-4" />
+        )}
+        Run Backup Now
+      </Button>
+    </AdminPageHeader>
   );
 }
 
@@ -617,7 +611,7 @@ export default function SystemBackupsPage() {
 
   return (
     <AdminSidebar>
-      <div className="mx-auto max-w-6xl space-y-6 p-6">
+      <div className="admin-page space-y-6">
         <BackupsHeader
           refetch={refetch}
           isFetching={isFetching}

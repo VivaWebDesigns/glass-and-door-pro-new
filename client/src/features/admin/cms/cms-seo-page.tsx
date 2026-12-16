@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "../admin-page-header";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm, type UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -122,10 +123,7 @@ function StatusBadge({ status }: { status: string }) {
     );
   }
   return (
-    <Badge
-      variant="secondary"
-      className="bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400 text-xs"
-    >
+    <Badge variant="secondary" className="bg-[#e1f5fa] text-[#006e89] text-xs">
       Planned
     </Badge>
   );
@@ -146,8 +144,8 @@ function SeoRoadmapTab() {
           {ROADMAP_ITEMS.map((item, i) => (
             <div key={item.title}>
               <div className="flex items-start gap-3 py-3">
-                <div className="h-8 w-8 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center shrink-0 mt-0.5">
-                  <item.icon className="h-4 w-4 text-violet-500" />
+                <div className="h-8 w-8 rounded-lg bg-[#e1f5fa] flex items-center justify-center shrink-0 mt-0.5">
+                  <item.icon className="h-4 w-4 text-primary" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
@@ -179,7 +177,7 @@ function SeoRoadmapTab() {
               aria-label="Open global SEO API response"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-violet-500 hover:text-violet-600"
+              className="text-primary hover:text-[#0f2f3d]"
               data-testid="link-seo-api"
             >
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -201,7 +199,7 @@ function SeoSocialProfilesCard({ form }: { form: SeoForm }) {
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-center gap-2">
-          <Globe className="h-4 w-4 text-violet-500" />
+          <Globe className="h-4 w-4 text-primary" />
           <CardTitle className="text-base">Social Profiles</CardTitle>
         </div>
         <CardDescription className="text-xs">
@@ -299,7 +297,7 @@ function SeoOrganizationLogoCard({ form }: { form: SeoForm }) {
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-center gap-2">
-          <Building2 className="h-4 w-4 text-violet-500" />
+          <Building2 className="h-4 w-4 text-primary" />
           <CardTitle className="text-base">Organization Logo</CardTitle>
         </div>
         <CardDescription className="text-xs">
@@ -335,7 +333,7 @@ function SeoDefaultOgImageCard({ form }: { form: SeoForm }) {
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-center gap-2">
-          <Share2 className="h-4 w-4 text-violet-500" />
+          <Share2 className="h-4 w-4 text-primary" />
           <CardTitle className="text-base">Default Open Graph Image</CardTitle>
         </div>
         <CardDescription className="text-xs">
@@ -371,7 +369,7 @@ function SeoDefaultMetaCard({ form, descValue }: { form: SeoForm; descValue: str
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-center gap-2">
-          <SearchIcon className="h-4 w-4 text-violet-500" />
+          <SearchIcon className="h-4 w-4 text-primary" />
           <CardTitle className="text-base">Default SEO Meta</CardTitle>
         </div>
         <CardDescription className="text-xs">
@@ -452,7 +450,7 @@ function SeoSiteIdentityCard({ form }: { form: SeoForm }) {
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-center gap-2">
-          <Building2 className="h-4 w-4 text-violet-500" />
+          <Building2 className="h-4 w-4 text-primary" />
           <CardTitle className="text-base">Site Identity</CardTitle>
         </div>
         <CardDescription className="text-xs">
@@ -596,26 +594,22 @@ export default function CmsSeoPage() {
 
   return (
     <AdminSidebar>
-      <div className="p-6 max-w-3xl mx-auto space-y-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-heading font-semibold" data-testid="text-seo-title">
-              SEO Settings
-            </h1>
-            <p className="text-muted-foreground mt-1 text-sm">
-              Global SEO defaults for the public-facing site
-            </p>
-          </div>
+      <div className="admin-page space-y-6">
+        <AdminPageHeader
+          title="SEO Settings"
+          titleTestId="text-seo-title"
+          description="Global SEO defaults for the public-facing site"
+        >
           {lastUpdated && (
             <Badge variant="secondary" className="flex items-center gap-1.5 mt-1 shrink-0">
               <CheckCircle2 className="h-3 w-3 text-emerald-500" />
               Saved {lastUpdated}
             </Badge>
           )}
-        </div>
+        </AdminPageHeader>
 
         <Tabs defaultValue="settings">
-          <TabsList className="flex-wrap h-auto gap-1">
+          <TabsList className="admin-tabs">
             <TabsTrigger value="settings" data-testid="tab-seo-settings">
               Global Settings
             </TabsTrigger>

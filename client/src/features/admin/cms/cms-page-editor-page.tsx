@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "../admin-page-header";
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { CmsImageUpload } from "./components/cms-image-upload";
 import { useLocation, useParams } from "wouter";
@@ -1229,22 +1230,6 @@ function PageSeoTab({
   );
 }
 
-function PageEditorTitle({ title, page }: { title: string; page: CmsPage | undefined }) {
-  return (
-    <div>
-      <h1 className="text-xl font-heading font-semibold" data-testid="text-editor-title">
-        {title}
-      </h1>
-      {page && (
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Last saved{" "}
-          {page.updatedAt ? format(new Date(page.updatedAt), "MMM d, yyyy 'at' h:mm a") : "—"}
-        </p>
-      )}
-    </div>
-  );
-}
-
 function PageQualityBadge({ hasIssues, issueCount }: { hasIssues: boolean; issueCount: number }) {
   if (!hasIssues) {
     return (
@@ -1353,8 +1338,18 @@ function PageEditorHeader({
   isPending: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-3">
+    <AdminPageHeader
+      title={isNew ? "Create Page" : form.watch("title") || "Edit Page"}
+      titleTestId="text-editor-title"
+      description={
+        !isNew && page ? (
+          <>
+            Last saved{" "}
+            {page.updatedAt ? format(new Date(page.updatedAt), "MMM d, yyyy 'at' h:mm a") : "—"}
+          </>
+        ) : undefined
+      }
+      backButton={
         <Button
           variant="ghost"
           size="icon"
@@ -1366,68 +1361,63 @@ function PageEditorHeader({
         >
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <PageEditorTitle
-          title={isNew ? "Create Page" : form.watch("title") || "Edit Page"}
-          page={isNew ? undefined : page}
+      }
+    >
+      {!isNew && (
+        <ExistingPageActions
+          copyDraftPreview={copyDraftPreview}
+          isPreviewLinkPending={isDraftPreviewPending}
+          openDraftPreview={openDraftPreview}
         />
-      </div>
-      <div className="flex items-center gap-2">
-        {!isNew && (
-          <ExistingPageActions
-            copyDraftPreview={copyDraftPreview}
-            isPreviewLinkPending={isDraftPreviewPending}
-            openDraftPreview={openDraftPreview}
-          />
-        )}
-        <PageQualityBadge
-          hasIssues={qualityIssues.length > 0}
-          issueCount={qualitySummary.errors + qualitySummary.warnings}
-        />
-        <EditorSaveIndicator state={saveState.state} />
-        {isNew && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setTemplatePickerOpen(true)}
-            data-testid="button-reopen-templates"
-          >
-            <LayoutTemplate className="h-4 w-4 mr-1.5" />
-            Templates
-          </Button>
-        )}
-        {!isNew && (
-          <PageStatusActions
-            page={page}
-            confirmPageStatusAction={confirmPageStatusAction}
-            publishMutation={publishMutation}
-            unpublishMutation={unpublishMutation}
-            scheduleMutation={scheduleMutation}
-            editorLock={editorLock}
-            schedulePopoverOpen={schedulePopoverOpen}
-            setSchedulePopoverOpen={setSchedulePopoverOpen}
-            scheduleDate={scheduleDate}
-            setScheduleDate={setScheduleDate}
-          />
-        )}
+      )}
+      <PageQualityBadge
+        hasIssues={qualityIssues.length > 0}
+        issueCount={qualitySummary.errors + qualitySummary.warnings}
+      />
+      <EditorSaveIndicator state={saveState.state} />
+      {isNew && (
         <Button
-          onClick={onSave}
-          disabled={isPending || editorLock.isReadOnly}
-          data-testid="button-save"
+          variant="outline"
+          size="sm"
+          onClick={() => setTemplatePickerOpen(true)}
+          data-testid="button-reopen-templates"
         >
-          {isPending ? (
-            <>
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Saving…
-            </>
-          ) : (
-            <>
-              <Save className="h-4 w-4 mr-2" />
-              Save Page
-            </>
-          )}
+          <LayoutTemplate className="h-4 w-4 mr-1.5" />
+          Templates
         </Button>
-      </div>
-    </div>
+      )}
+      {!isNew && (
+        <PageStatusActions
+          page={page}
+          confirmPageStatusAction={confirmPageStatusAction}
+          publishMutation={publishMutation}
+          unpublishMutation={unpublishMutation}
+          scheduleMutation={scheduleMutation}
+          editorLock={editorLock}
+          schedulePopoverOpen={schedulePopoverOpen}
+          setSchedulePopoverOpen={setSchedulePopoverOpen}
+          scheduleDate={scheduleDate}
+          setScheduleDate={setScheduleDate}
+        />
+      )}
+      <Button
+        onClick={onSave}
+        disabled={isPending || editorLock.isReadOnly}
+        data-testid="button-save"
+      >
+        {isPending ? (
+          <>
+            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            Saving…
+          </>
+        ) : (
+          <>
+            <Save className="h-4 w-4 mr-2" />
+            Save Page
+          </>
+        )}
+      </Button>
+    </AdminPageHeader>
   );
 }
 
@@ -1751,8 +1741,8 @@ export default function CmsPageEditorPage() {
     <AdminSidebar>
       <div
         className={cn(
-          "space-y-4 p-6 mx-auto",
-          activeTab === "builder" ? "max-w-[1800px]" : "max-w-6xl",
+          "space-y-2 p-4 sm:px-[5vw] sm:py-8 mx-auto",
+          activeTab === "builder" ? "max-w-[1800px]" : "max-w-[1600px]",
         )}
       >
         <EditorLockNotice editorLock={editorLock} />
@@ -1784,7 +1774,7 @@ export default function CmsPageEditorPage() {
         />
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="mb-4">
+          <TabsList className="admin-tabs mb-4">
             <TabsTrigger value="builder" data-testid="tab-builder">
               <Layers className="h-4 w-4 mr-1.5" />
               Builder

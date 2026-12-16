@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "../admin-page-header";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   useQuery,
@@ -429,7 +430,7 @@ function MediaAssetPreview({ selectedAsset }: { selectedAsset: CmsMediaLibraryAs
       ) : (
         <div className="flex min-h-64 w-full flex-col items-center justify-center gap-4 rounded-lg border bg-muted/20 p-8 text-center">
           <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-background shadow-sm">
-            <FileText className="h-8 w-8 text-violet-500" />
+            <FileText className="h-8 w-8 text-primary" />
           </div>
           <div>
             <p className="text-base font-semibold">{selectedAsset.originalName}</p>
@@ -450,7 +451,7 @@ function MediaGridItem({
 }) {
   return (
     <button
-      className="group relative aspect-square rounded-xl border bg-muted/20 overflow-hidden transition hover:border-violet-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-violet-400"
+      className="admin-panel group relative aspect-square rounded-2xl border bg-white overflow-hidden transition hover:border-primary hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary"
       onClick={() => setSelectedAsset(asset)}
       data-testid={`media-asset-${asset.id}`}
     >
@@ -465,7 +466,7 @@ function MediaGridItem({
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-muted/40 p-4 text-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-background shadow-sm">
-            <FileText className="h-7 w-7 text-violet-500" />
+            <FileText className="h-7 w-7 text-primary" />
           </div>
           <div>
             <p className="line-clamp-2 text-xs font-semibold text-foreground">
@@ -526,8 +527,8 @@ function MediaEmptyState({
   return (
     <Card>
       <CardContent className="pt-14 pb-14 text-center">
-        <div className="h-16 w-16 rounded-2xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center mx-auto mb-4">
-          <Image className="h-8 w-8 text-violet-400" />
+        <div className="h-16 w-16 rounded-2xl bg-[#e1f5fa] flex items-center justify-center mx-auto mb-4">
+          <Image className="h-8 w-8 text-primary" />
         </div>
         <h2 className="text-lg font-semibold mb-2">
           {search || usageFilter !== "all" || typeFilter !== "all"
@@ -594,14 +595,14 @@ function MediaFilters({
   >;
 }) {
   return (
-    <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_180px_180px_180px]">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_180px_180px_180px]">
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search media by name, title, alt text, or description…"
-          className="pl-9"
+          className="h-10 rounded-xl bg-white pl-9"
           data-testid="input-media-search"
         />
       </div>
@@ -609,7 +610,7 @@ function MediaFilters({
         value={usageFilter}
         onChange={(e) => setUsageFilter(e.target.value as typeof usageFilter)}
         aria-label="Filter by usage"
-        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+        className="flex h-10 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm"
         data-testid="select-media-usage-filter"
       >
         <option value="all">All Usage</option>
@@ -621,7 +622,7 @@ function MediaFilters({
         value={typeFilter}
         onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
         aria-label="Filter by type"
-        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+        className="flex h-10 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm"
         data-testid="select-media-type-filter"
       >
         <option value="all">All Types</option>
@@ -632,7 +633,7 @@ function MediaFilters({
         value={sortBy}
         onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
         aria-label="Sort media"
-        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+        className="flex h-10 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm"
         data-testid="select-media-sort"
       >
         <option value="newest">Newest First</option>
@@ -754,24 +755,24 @@ function MediaLibraryHeader({
   onUpload: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between flex-wrap gap-3">
-      <div>
-        <h1 className="text-2xl font-heading font-semibold" data-testid="text-media-title">
-          Media Library
-        </h1>
-        <p className="text-muted-foreground mt-1">
+    <AdminPageHeader
+      title="Media Library"
+      titleTestId="text-media-title"
+      description={
+        <>
           {plural(summary.total, "media item")} · {summary.inUse} live · {summary.draftOnly}{" "}
           draft-only · {summary.unused} unused · {plural(summary.documents, "document")}
           {summary.discovered > 0
             ? ` · ${plural(summary.discovered, "discovered site image")}`
             : ""}
-        </p>
-      </div>
+        </>
+      }
+    >
       <Button onClick={onUpload} className="gap-2" data-testid="button-upload-media">
         <Upload className="h-4 w-4" />
         Upload File
       </Button>
-    </div>
+    </AdminPageHeader>
   );
 }
 
@@ -974,7 +975,7 @@ export default function CmsMediaPage() {
 
   return (
     <AdminSidebar>
-      <div className="p-6 max-w-6xl mx-auto space-y-6">
+      <div className="admin-page space-y-6">
         <MediaLibraryHeader summary={summary} onUpload={() => setUploadOpen(true)} />
 
         <MediaFilters

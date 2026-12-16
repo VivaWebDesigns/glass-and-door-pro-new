@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "../admin-page-header";
 import { useState, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -421,24 +422,22 @@ function MenuEditor({
     <div className="space-y-6">
       <EditorLockNotice editorLock={editorLock} />
 
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold" data-testid="text-menu-editor-title">
-          {isNew ? "Create Menu" : `Edit: ${menu!.name}`}
-        </h2>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={onClose} data-testid="button-cancel-menu">
-            Cancel
-          </Button>
-          <Button
-            onClick={() => saveMutation.mutate()}
-            disabled={!name.trim() || saveMutation.isPending || editorLock.isReadOnly}
-            data-testid="button-save-menu"
-          >
-            {saveMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {isNew ? "Create" : "Save"}
-          </Button>
-        </div>
-      </div>
+      <AdminPageHeader
+        title={isNew ? "Create Menu" : `Edit: ${menu!.name}`}
+        titleTestId="text-menu-editor-title"
+      >
+        <Button variant="outline" onClick={onClose} data-testid="button-cancel-menu">
+          Cancel
+        </Button>
+        <Button
+          onClick={() => saveMutation.mutate()}
+          disabled={!name.trim() || saveMutation.isPending || editorLock.isReadOnly}
+          data-testid="button-save-menu"
+        >
+          {saveMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {isNew ? "Create" : "Save"}
+        </Button>
+      </AdminPageHeader>
 
       <MenuSettingsFields
         name={name}
@@ -501,7 +500,7 @@ export default function CmsMenusPage() {
   if (editingMenu !== null) {
     return (
       <AdminSidebar>
-        <div className="p-6 max-w-4xl mx-auto">
+        <div className="admin-page space-y-6">
           <MenuEditor
             menu={editingMenu === "new" ? null : editingMenu}
             draft={draftMenuDefaults || undefined}
@@ -517,17 +516,12 @@ export default function CmsMenusPage() {
 
   return (
     <AdminSidebar>
-      <div className="p-6 max-w-4xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold" data-testid="text-menus-title">
-              Navigation Menus
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Create reusable menus and assign them to theme locations like the main navigation and
-              footer areas.
-            </p>
-          </div>
+      <div className="admin-page space-y-6">
+        <AdminPageHeader
+          title="Navigation Menus"
+          titleTestId="text-menus-title"
+          description="Create reusable menus and assign them to theme locations like the main navigation and footer areas."
+        >
           <Button
             onClick={() => {
               setDraftMenuDefaults(null);
@@ -537,12 +531,12 @@ export default function CmsMenusPage() {
           >
             <Plus className="mr-2 h-4 w-4" /> Create Menu
           </Button>
-        </div>
+        </AdminPageHeader>
 
         <Card>
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-lg">
-              <LayoutTemplate className="h-5 w-5 text-violet-500" />
+              <LayoutTemplate className="h-5 w-5 text-primary" />
               Theme Locations
             </CardTitle>
             <CardDescription>
