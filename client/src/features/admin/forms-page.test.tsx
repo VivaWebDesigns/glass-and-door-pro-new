@@ -150,12 +150,22 @@ describe("AdminFormsPage", () => {
     document.body.innerHTML = "";
   });
 
+  async function openBuilderTab() {
+    const builderTab = document.body.querySelector(
+      '[data-testid="tab-forms-builder"]',
+    ) as HTMLButtonElement;
+    await act(async () => {
+      builderTab.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+    });
+  }
+
   it("drops out of the builder when a locked form conflict is detected", async () => {
     root = createRoot(container);
 
     await act(async () => {
       root!.render(React.createElement(AdminFormsPage));
     });
+    await openBuilderTab();
 
     expect(document.body.textContent).toContain("Save Form");
     expect(lockGuardMock).toHaveBeenCalledWith(
@@ -183,6 +193,7 @@ describe("AdminFormsPage", () => {
     await act(async () => {
       root!.render(React.createElement(AdminFormsPage));
     });
+    await openBuilderTab();
 
     const saveButton = Array.from(document.body.querySelectorAll("button")).find((button) =>
       button.textContent?.includes("Save Form"),

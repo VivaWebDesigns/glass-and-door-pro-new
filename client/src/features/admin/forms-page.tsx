@@ -2882,7 +2882,7 @@ function useFormMutations({
 
 function FormsPageContent() {
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState<"builder" | "entries">("builder");
+  const [activeTab, setActiveTab] = useState<"builder" | "entries">("entries");
   const [selectedFormId, setSelectedFormId] = useState<string | null>(null);
   const [draft, setDraft] = useState<EditableForm | null>(null);
   const [savedDraftSnapshot, setSavedDraftSnapshot] = useState("");
