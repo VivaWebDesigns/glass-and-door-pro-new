@@ -129,6 +129,13 @@ describe("ensureSystemCmsPages", () => {
         projectId,
         "details",
       ]);
+      if (slug === "services-commercial-door-installation") {
+        expect(update.content.blocks[1].props.variant).toBe("featured-project");
+        expect(update.content.blocks[1].props.heading).toContain("South End");
+        expect(update.content.blocks[1].props.solutionCards).toHaveLength(3);
+        expect(update.content.blocks[1].props.specs).toHaveLength(5);
+        expect(update.content._system.commercialEntryDoorsStory2026).toBe(true);
+      }
       expect(update.content.blocks[0]).toEqual(intro);
       expect(update.content.blocks[2]).toEqual(details);
       expect(update.content.blocks[1].props.imageUrl).toBe(

@@ -707,9 +707,17 @@ function TextImageBlock({ props }: { props: Record<string, unknown> }) {
                   action="form-modal"
                   formSlug="contact-form"
                   modalTitle="Get a Free Quote"
-                  modalDescription="Tell us about your shower project and Doug will follow up with next steps."
+                  modalDescription={
+                    str(props.ctaModalDescription) ||
+                    "Tell us about your project and Doug will follow up with next steps."
+                  }
                   className="mt-5 min-h-12 w-full bg-[#1a8ead] px-5 text-white hover:bg-[#167f9b]"
-                  testId="southpark-project-quote"
+                  testId={
+                    str(props.ctaTestId) ||
+                    (str(props.anchorId) === "southpark-shower-project"
+                      ? "southpark-project-quote"
+                      : "featured-project-quote")
+                  }
                 />
               </div>
             )}

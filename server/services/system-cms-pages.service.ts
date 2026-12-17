@@ -1377,12 +1377,27 @@ async function normalizeStoredCmsPages() {
                 ...meta,
                 charlotteStorefrontProject2026: true,
                 commercialProjectPlacement2026: true,
+                ...(storefront ? {} : { commercialEntryDoorsStory2026: true }),
               },
             } as InsertCmsPage["content"];
             const seo = getGlassServiceSeoOverride(page.slug);
             updates.seoTitle = seo?.title;
             updates.seoDescription = seo?.description;
             updates.ogImageUrl = project.props.imageUrl;
+          } else if (!storefront && meta.commercialEntryDoorsStory2026 !== true) {
+            const projectIndex = content.blocks.findIndex(
+              (block) =>
+                isRecord(block) && block.id === GLASS_COMMERCIAL_ENTRY_DOORS_PROJECT_BLOCK.id,
+            );
+            if (projectIndex >= 0) {
+              const blocks = [...content.blocks];
+              blocks[projectIndex] = GLASS_COMMERCIAL_ENTRY_DOORS_PROJECT_BLOCK;
+              updates.content = {
+                ...content,
+                blocks,
+                _system: { ...meta, commercialEntryDoorsStory2026: true },
+              } as InsertCmsPage["content"];
+            }
           }
         }
       }
