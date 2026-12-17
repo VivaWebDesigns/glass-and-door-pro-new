@@ -214,8 +214,9 @@ describe("ensureSystemCmsPages", () => {
     await ensureSystemCmsPages();
     const storyUpdate = mockUpdatePage.mock.calls.find(([id]) => id === "showers")?.[1];
     expect(storyUpdate.content.blocks[1].props.heading).toContain("Foxcroft");
-    expect(storyUpdate.content.blocks[1].props.body).toContain("3/8&quot; clear tempered glass");
-    expect(storyUpdate.content._system.southparkProjectFoxcroftStory2026).toBe(true);
+    expect(storyUpdate.content.blocks[1].props.solutionCards).toHaveLength(3);
+    expect(storyUpdate.content.blocks[1].props.specs).toHaveLength(5);
+    expect(storyUpdate.content._system.southparkProjectEditorialLayout2026).toBe(true);
 
     mockUpdatePage.mockClear();
     mockGetAllPages.mockResolvedValue([

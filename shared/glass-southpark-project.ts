@@ -16,21 +16,36 @@ export const GLASS_SOUTHPARK_PROJECT_BLOCK = {
       "<h3>The challenge: a two-sided knee wall and tight clearances</h3>",
       "<p>Like many classic SouthPark homes built in the 1970s and 1980s, this Foxcroft bathroom came with real-world remodel obstacles. A new freestanding soaking tub sat just inches to the left of the shower, requiring an L-shaped tiled half-wall to separate the wet zone from the tub. On the opposite side, the doorway casing sat right up against the edge of the shower tile, leaving minimal room for hinge mounting and door swing clearance.</p>",
       "<p>Early in the remodel, the homeowners were told that an L-shaped knee wall with two glass panels meeting at a 90-degree corner would require a bulky top header bar and metal U-channels to stay rigid—which would have broken up the clean lines of the stone tile and boxed in the space.</p>",
-      "<h3>How we solved it</h3>",
-      "<p>We laser-measured the finished tile and solid-surface knee-wall cap to account for subtle out-of-plumb wall and curb variances, then fabricated custom-cut <strong>3/8&quot; clear tempered glass</strong> tailored to the exact angles of the opening.</p>",
-      "<ul>",
-      "<li><strong>Header-free 90-degree glass corner:</strong> We anchored both fixed return panels directly to the solid-surface cap with low-profile brushed nickel clamps and tied the corner together with a top glass-to-glass stabilizer clamp for rock-solid rigidity and an unobstructed sightline to the ceiling.</li>",
-      "<li><strong>Precision hinge and swing clearance:</strong> The full-height hinged frameless door was custom-sized to clear the adjacent doorway trim cleanly while maintaining tight, consistent reveals along the curb and return panel to keep water inside the shower.</li>",
-      "<li><strong>Coordinated hardware:</strong> Square brushed nickel wall hinges, clamps, and a matching pull handle were selected to blend seamlessly with the showerhead and handheld slide bar.</li>",
-      "</ul>",
-      "<p>The finished enclosure opens up the entire bathroom, letting light flow between the walk-in shower and freestanding tub while keeping the marble tile and pebble floor front and center.</p>",
-      "<hr>",
-      "<p><strong>Location:</strong> Foxcroft, SouthPark — Charlotte, NC (28211)</p>",
-      "<p><strong>Layout:</strong> L-shaped half-wall with 90° fixed return panels</p>",
-      "<p><strong>Glass:</strong> Custom laser-measured 3/8&quot; clear tempered glass</p>",
-      "<p><strong>Door:</strong> Full-height wall-hinged frameless shower door</p>",
-      "<p><strong>Hardware:</strong> Brushed nickel square hinges, clamps, and pull handle</p>",
     ].join(""),
+    solutionHeading: "How we solved it",
+    solutionIntro:
+      'We laser-measured the finished tile and solid-surface knee-wall cap to account for subtle out-of-plumb wall and curb variances, then fabricated custom-cut 3/8" clear tempered glass tailored to the exact angles of the opening.',
+    solutionCards: [
+      {
+        title: "Header-free 90° glass corner",
+        description:
+          "Anchored both fixed return panels directly to the solid-surface cap with low-profile brushed nickel clamps and tied the corner together with a top glass-to-glass stabilizer clamp—zero overhead header bar.",
+      },
+      {
+        title: "Precision hinge & swing clearance",
+        description:
+          "Custom-sized the full-height hinged frameless door to clear the adjacent doorway casing cleanly while maintaining tight, consistent reveals along the curb and return panel.",
+      },
+      {
+        title: "Coordinated hardware",
+        description:
+          "Square brushed nickel wall hinges, panel clamps, and a matching pull handle were selected to blend seamlessly with the showerhead and handheld slide bar.",
+      },
+    ],
+    closingText:
+      "The finished enclosure opens up the entire bathroom, letting light flow between the walk-in shower and freestanding tub while keeping the marble tile and pebble floor front and center.",
+    specs: [
+      { label: "Location", value: "Foxcroft, SouthPark — Charlotte, NC (28211)" },
+      { label: "Layout", value: "L-shaped half-wall with 90° fixed return panels" },
+      { label: "Glass", value: 'Custom laser-measured 3/8" clear tempered glass' },
+      { label: "Door", value: "Full-height wall-hinged frameless shower door" },
+      { label: "Hardware", value: "Brushed nickel square hinges, clamps, and pull handle" },
+    ],
     ctaText: "Discuss a similar shower",
     sectionPaddingTop: "lg",
     sectionPaddingBottom: "lg",

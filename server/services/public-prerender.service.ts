@@ -701,7 +701,26 @@ function renderCmsBlockForSeo(
     case "callout-box":
       return [sectionHeadingHtml(props), richHtml(textProp(props, "content"))].join("");
 
-    case "text-image":
+    case "text-image": {
+      const solutionCards =
+        props.variant === "featured-project"
+          ? arrayProp<{ title?: string; description?: string }>(props, "solutionCards").filter(
+              (card) => card.title || card.description,
+            )
+          : [];
+      const specs =
+        props.variant === "featured-project"
+          ? arrayProp<{ label?: string; value?: string }>(props, "specs").filter(
+              (spec) => spec.label && spec.value,
+            )
+          : [];
+      const solutionHeading =
+        props.variant === "featured-project" ? textProp(props, "solutionHeading") : "";
+      const solutionIntro =
+        props.variant === "featured-project" ? textProp(props, "solutionIntro") : "";
+      const closingText =
+        props.variant === "featured-project" ? textProp(props, "closingText") : "";
+
       return [
         sectionHeadingHtml(
           props,
@@ -709,12 +728,32 @@ function renderCmsBlockForSeo(
         ),
         photoHtml(props.imageUrl, props.imageAlt, props.imageCaption),
         richHtml(textProp(props, "body")),
+        solutionHeading ? `<h3>${escapeHtml(solutionHeading)}</h3>` : "",
+        solutionIntro ? `<p>${escapeHtml(solutionIntro)}</p>` : "",
+        solutionCards.length > 0
+          ? `<ul>${solutionCards
+              .map(
+                (card) =>
+                  `<li>${card.title ? `<strong>${escapeHtml(card.title)}:</strong> ` : ""}${escapeHtml(card.description || "")}</li>`,
+              )
+              .join("")}</ul>`
+          : "",
+        closingText ? `<p>${escapeHtml(closingText)}</p>` : "",
+        specs.length > 0
+          ? `<dl>${specs
+              .map(
+                (spec) =>
+                  `<dt>${escapeHtml(spec.label || "")}</dt><dd>${escapeHtml(spec.value || "")}</dd>`,
+              )
+              .join("")}</dl>`
+          : "",
         props.variant === "featured-project"
           ? actionGroupHtml(
               actionHtml(textProp(props, "ctaText"), "form-modal", "", "contact-form"),
             )
           : "",
       ].join("");
+    }
 
     case "image":
     case "image-block":
