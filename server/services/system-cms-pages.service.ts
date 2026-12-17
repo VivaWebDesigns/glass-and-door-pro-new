@@ -1155,6 +1155,7 @@ async function normalizeStoredCmsPages() {
                 southparkProject2026: true,
                 southparkProjectFoxcroftStory2026: true,
                 southparkProjectEditorialLayout2026: true,
+                southparkProjectFoxcroftUnbold2026: true,
               },
             } as InsertCmsPage["content"];
           } else if (meta.southparkProjectEditorialLayout2026 !== true) {
@@ -1171,8 +1172,36 @@ async function normalizeStoredCmsPages() {
                   ...meta,
                   southparkProjectFoxcroftStory2026: true,
                   southparkProjectEditorialLayout2026: true,
+                  southparkProjectFoxcroftUnbold2026: true,
                 },
               } as InsertCmsPage["content"];
+            }
+          } else if (meta.southparkProjectFoxcroftUnbold2026 !== true) {
+            const projectIndex = content.blocks.findIndex(
+              (block) => isRecord(block) && block.id === GLASS_SOUTHPARK_PROJECT_BLOCK.id,
+            );
+            if (projectIndex >= 0) {
+              const block = content.blocks[projectIndex];
+              if (
+                isRecord(block) &&
+                isRecord(block.props) &&
+                typeof block.props.body === "string" &&
+                block.props.body.includes("<strong>Foxcroft</strong>")
+              ) {
+                const blocks = [...content.blocks];
+                blocks[projectIndex] = {
+                  ...block,
+                  props: {
+                    ...block.props,
+                    body: block.props.body.replace("<strong>Foxcroft</strong>", "Foxcroft"),
+                  },
+                };
+                updates.content = {
+                  ...content,
+                  blocks,
+                  _system: { ...meta, southparkProjectFoxcroftUnbold2026: true },
+                } as InsertCmsPage["content"];
+              }
             }
           }
         }
