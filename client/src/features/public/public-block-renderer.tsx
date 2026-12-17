@@ -671,28 +671,78 @@ function TextImageBlock({ props }: { props: Record<string, unknown> }) {
         <h2 className="mb-7 font-heading text-3xl font-bold leading-tight text-slate-800 lg:text-4xl">
           {str(props.heading) || str(props.title)}
         </h2>
-        <div
-          className={`grid gap-7 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10 ${
-            hasEditorialBand ? "items-center" : "items-start"
-          }`}
-        >
-          <img
-            src={str(props.imageUrl)}
-            alt={str(props.imageAlt)}
-            width={1204}
-            height={1600}
-            loading="lazy"
-            decoding="async"
-            className={`w-full rounded-lg object-cover ${
-              hasEditorialBand ? "aspect-[4/4.4] md:max-h-[540px]" : "h-auto"
-            }`}
-          />
+        <div className="grid items-start gap-7 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10">
+          <div className={hasEditorialBand ? "space-y-5 md:sticky md:top-24" : undefined}>
+            <img
+              src={str(props.imageUrl)}
+              alt={str(props.imageAlt)}
+              width={1204}
+              height={1600}
+              loading="lazy"
+              decoding="async"
+              className="h-auto w-full rounded-lg"
+            />
+            {hasEditorialBand && (
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-5">
+                {specs.length > 0 && (
+                  <>
+                    <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Project Specifications
+                    </p>
+                    <dl className="divide-y divide-slate-200">
+                      {specs.map((spec) => (
+                        <div
+                          key={spec.label}
+                          className="grid grid-cols-[84px_minmax(0,1fr)] gap-3 py-2.5 text-sm first:pt-0 last:pb-0"
+                        >
+                          <dt className="font-semibold text-slate-800">{spec.label}</dt>
+                          <dd className="text-slate-600">{spec.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </>
+                )}
+                <FormModalButton
+                  label={str(props.ctaText)}
+                  action="form-modal"
+                  formSlug="contact-form"
+                  modalTitle="Get a Free Quote"
+                  modalDescription="Tell us about your shower project and Doug will follow up with next steps."
+                  className="mt-5 min-h-12 w-full bg-[#1a8ead] px-5 text-white hover:bg-[#167f9b]"
+                  testId="southpark-project-quote"
+                />
+              </div>
+            )}
+          </div>
+
           <div>
             <div
               className="public-prose prose prose-sm max-w-none text-slate-600 [&_h3]:mt-6 [&_h3]:text-xl [&_p]:leading-relaxed"
               dangerouslySetInnerHTML={{ __html: sanitizeHtml(str(props.body)) }}
             />
-            {!hasEditorialBand && (
+
+            {hasEditorialBand ? (
+              <div className="public-prose prose prose-sm max-w-none text-slate-600 [&_h3]:mt-6 [&_h3]:text-xl [&_p]:leading-relaxed">
+                {solutionHeading && <h3>{solutionHeading}</h3>}
+                {solutionIntro && <p>{solutionIntro}</p>}
+                {solutionCards.length > 0 && (
+                  <ul className="list-none space-y-3 pl-0">
+                    {solutionCards.map((card, index) => (
+                      <li
+                        key={card.title || index}
+                        className="relative pl-5 before:absolute before:left-0 before:top-[0.65em] before:h-2 before:w-2 before:rounded-full before:bg-[#1a8ead] before:content-['']"
+                      >
+                        {card.title && (
+                          <strong className="font-semibold text-slate-800">{card.title}: </strong>
+                        )}
+                        {card.description}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {closingText && <p>{closingText}</p>}
+              </div>
+            ) : (
               <FormModalButton
                 label={str(props.ctaText)}
                 action="form-modal"
@@ -705,69 +755,6 @@ function TextImageBlock({ props }: { props: Record<string, unknown> }) {
             )}
           </div>
         </div>
-
-        {hasEditorialBand && (
-          <div className="mt-10 space-y-6">
-            {(solutionHeading || solutionIntro || solutionCards.length > 0) && (
-              <div>
-                {solutionHeading && (
-                  <h3 className="font-heading text-2xl font-bold text-slate-800">
-                    {solutionHeading}
-                  </h3>
-                )}
-                {solutionIntro && (
-                  <p className="mt-2 max-w-3xl text-base leading-relaxed text-slate-600">
-                    {solutionIntro}
-                  </p>
-                )}
-                {solutionCards.length > 0 && (
-                  <div className="mt-5 grid gap-4 md:grid-cols-3">
-                    {solutionCards.map((card, index) => (
-                      <div
-                        key={card.title || index}
-                        className="rounded-lg border border-slate-200 border-t-[3px] border-t-[#1a8ead] bg-slate-50 p-5"
-                      >
-                        <h4 className="font-heading text-base font-bold text-slate-800">
-                          {card.title}
-                        </h4>
-                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                          {card.description}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {closingText && (
-                  <p className="mt-5 text-sm leading-relaxed text-slate-600">{closingText}</p>
-                )}
-              </div>
-            )}
-
-            <div className="flex flex-col gap-6 rounded-lg border border-slate-200 bg-slate-50 p-6 lg:flex-row lg:items-center lg:justify-between">
-              {specs.length > 0 && (
-                <dl className="grid flex-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {specs.map((spec) => (
-                    <div key={spec.label}>
-                      <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                        {spec.label}
-                      </dt>
-                      <dd className="mt-1 text-sm font-medium text-slate-800">{spec.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              <FormModalButton
-                label={str(props.ctaText)}
-                action="form-modal"
-                formSlug="contact-form"
-                modalTitle="Get a Free Quote"
-                modalDescription="Tell us about your shower project and Doug will follow up with next steps."
-                className="min-h-12 shrink-0 bg-[#1a8ead] px-6 text-white hover:bg-[#167f9b]"
-                testId="southpark-project-quote"
-              />
-            </div>
-          </div>
-        )}
       </div>
     );
   }
