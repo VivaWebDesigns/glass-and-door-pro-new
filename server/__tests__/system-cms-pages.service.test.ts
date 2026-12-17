@@ -192,6 +192,37 @@ describe("ensureSystemCmsPages", () => {
         id: "showers",
         slug: "services-frameless-showers",
         updatedBy: "editor",
+        content: {
+          ...content,
+          blocks: [
+            content.blocks[0],
+            {
+              id: "southpark-shower-project",
+              type: "text-image",
+              props: {
+                variant: "featured-project",
+                heading: "A frameless shower installation in SouthPark",
+                body: "<p>Old short copy.</p>",
+              },
+            },
+            content.blocks[1],
+          ],
+          _system: { ...content._system, southparkProject2026: true },
+        },
+      },
+    ]);
+    await ensureSystemCmsPages();
+    const storyUpdate = mockUpdatePage.mock.calls.find(([id]) => id === "showers")?.[1];
+    expect(storyUpdate.content.blocks[1].props.heading).toContain("Foxcroft");
+    expect(storyUpdate.content.blocks[1].props.body).toContain("3/8&quot; clear tempered glass");
+    expect(storyUpdate.content._system.southparkProjectFoxcroftStory2026).toBe(true);
+
+    mockUpdatePage.mockClear();
+    mockGetAllPages.mockResolvedValue([
+      {
+        id: "showers",
+        slug: "services-frameless-showers",
+        updatedBy: "editor",
         content: { ...content, _system: { ...content._system, southparkProject2026: true } },
       },
     ]);

@@ -1150,8 +1150,25 @@ async function normalizeStoredCmsPages() {
             updates.content = {
               ...content,
               blocks,
-              _system: { ...meta, southparkProject2026: true },
+              _system: {
+                ...meta,
+                southparkProject2026: true,
+                southparkProjectFoxcroftStory2026: true,
+              },
             } as InsertCmsPage["content"];
+          } else if (meta.southparkProjectFoxcroftStory2026 !== true) {
+            const projectIndex = content.blocks.findIndex(
+              (block) => isRecord(block) && block.id === GLASS_SOUTHPARK_PROJECT_BLOCK.id,
+            );
+            if (projectIndex >= 0) {
+              const blocks = [...content.blocks];
+              blocks[projectIndex] = GLASS_SOUTHPARK_PROJECT_BLOCK;
+              updates.content = {
+                ...content,
+                blocks,
+                _system: { ...meta, southparkProjectFoxcroftStory2026: true },
+              } as InsertCmsPage["content"];
+            }
           }
         }
       }
